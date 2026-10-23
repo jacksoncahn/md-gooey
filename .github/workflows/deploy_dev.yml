@@ -9,24 +9,14 @@
 #     ├── index.html    <- development (dev)
 #     └── assets/
 
-#fake update
 name: Deploy development web-app to Pages (& preserved production version)
 
 on:
   workflow_run:
-    # Run after CI workflow completes
     workflows: ["Running CI on all branches"]
-    branches: dev
+    branches: [dev]
     types:
       - completed
-
-  # Direct deployment when pushing to dev
-  push:
-    branches:
-      - "dev"
-
-  # Allow manual execution from Actions tab
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -35,18 +25,11 @@ permissions:
 
 jobs:
   deploy:
-    # Only deploy when:
-    # - a push occurs on dev
-    # - manually triggered
-    # - CI succeeded AND the CI run was for the dev branch
+    # Deploy only after the CI workflow succeeds for the dev branch.
     if: |
-      github.event_name == 'workflow_dispatch' ||
-      github.ref == 'refs/heads/dev' ||
-      (
-        github.event_name == 'workflow_run' &&
-        github.event.workflow_run.conclusion == 'success' &&
-        github.event.workflow_run.head_branch == 'dev'
-      )
+      github.event_name == 'workflow_run' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_branch == 'dev'
 
     environment:
       name: github-pages
@@ -61,7 +44,7 @@ jobs:
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
-      # Useful while debugging. Can be removed later.
+      # debugging printout of remote version
       - name: Show remotes
         run: git remote -v
 
