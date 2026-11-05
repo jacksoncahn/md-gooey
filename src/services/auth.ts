@@ -1,10 +1,20 @@
-import { createAuthClient } from '@neon/neon-js/auth';
 import {create} from 'zustand'
+import { createClient } from '@neondatabase/neon-js';
+import { BetterAuthReactAdapter } from '@neondatabase/neon-js/auth/react/adapters';
 
-export const authClient = createAuthClient(import.meta.env.VITE_NEON_AUTH_URL);
+export const client = createClient({
+  auth: {
+    url: import.meta.env.VITE_NEON_AUTH_URL,
+    adapter: BetterAuthReactAdapter(),
+  },
+  dataApi: {
+    url: import.meta.env.VITE_NEON_DATA_API_URL,
+  },
+});
+
 
 type SessionData = NonNullable<
-  Awaited<ReturnType<typeof authClient.getSession>>["data"]
+  Awaited<ReturnType<typeof client.auth.getSession>>["data"]
 >;
 
 export type Session = SessionData["session"];
@@ -28,7 +38,7 @@ export const useAuthStore = create<AuthStore>((set) => ({
 
 export async function signUp(email: string, password: string) {
     try {
-        await authClient.signUp.email({ name: email.split('@')[0] || 'User', email, password })
+        await client.auth.signUp.email({ name: email.split('@')[0] || 'User', email, password })
     } catch (e) {
         alert(e)
     }
@@ -36,8 +46,15 @@ export async function signUp(email: string, password: string) {
 
 export async function signIn(email: string, password: string) {
     try {
-        await authClient.signIn.email({ email, password })
+        await client.auth.signIn.email({ email, password })
     } catch (e) {
         alert(e)
     }
 }
+
+// export async function getJwtToken() {
+//   const {session} = useAuthStore();
+//   if (session != null) {
+//     return session.token
+//   }
+// }

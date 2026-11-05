@@ -1,6 +1,6 @@
 import './App.css'
 import { Outlet } from 'react-router'
-import { authClient} from "@/services/auth"
+import { client} from "@/services/auth"
 import { useState, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -15,7 +15,7 @@ export default function App() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    authClient.getSession().then((result) => {
+    client.auth.getSession().then((result) => {
       if (result.data?.session && result.data?.user) {
         setSession(result.data.session);
         setUser(result.data.user);
@@ -27,8 +27,8 @@ export default function App() {
   const handleSubmit = async (e: React.SubmitEvent) => {
     e.preventDefault();
     // const result = isSignUp
-    //   ? await authClient.signUp.email({ name: email.split('@')[0] || 'User', email, password })
-    //   : await authClient.signIn.email({ email, password });
+    //   ? await client.signUp.email({ name: email.split('@')[0] || 'User', email, password })
+    //   : await client.signIn.email({ email, password });
 
     // if (result.error) {
     //   alert(result.error.message);
@@ -41,7 +41,7 @@ export default function App() {
       await signIn(email, password)
     }
 
-    const sessionResult = await authClient.getSession();
+    const sessionResult = await client.auth.getSession();
     if (sessionResult.data?.session && sessionResult.data?.user) {
         setSession(sessionResult.data.session);
         setUser(sessionResult.data.user);

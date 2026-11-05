@@ -3,7 +3,7 @@ import { Button } from '../ui/button'
 import { ModeToggle } from './mode-toggle'
 import { useNavigate } from 'react-router'
 import { DRAFT_SIMULATION_KEY } from '@/utils/simulation.utils'
-import {authClient, useAuthStore} from '@/services/auth'
+import {client, useAuthStore} from '@/services/auth'
 
 export function NavBar({ showButton = true }: { showButton?: boolean }) {
   const navigate = useNavigate()
@@ -16,9 +16,10 @@ export function NavBar({ showButton = true }: { showButton?: boolean }) {
   }
 
   const signOut = () => {
-    authClient.signOut()
+    client.auth.signOut()
     setUser(null)
     setSession(null)
+    navigate('/')
   }
 
   return (
