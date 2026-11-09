@@ -3,16 +3,10 @@ import { AppFooter } from '@/components/shared/app-footer'
 import { NavBar } from '@/components/shared/nav-bar'
 import type { Simulation } from '@/types/simulation.types'
 import { getAllSimulations } from '@/utils/simulation.utils'
-import { useState, useEffect} from 'react'
-import { fetchSimulations, dataApiHealthCheck} from '@/services/dataApi'
+import { useState } from 'react'
 
 export default function Dashboard() {
   const [simulations] = useState<Simulation[]>(() => getAllSimulations())
-
-  useEffect(() => {
-    fetchSimulations() 
-    dataApiHealthCheck()
-  })
 
   return (
     <main className="min-h-dvh flex flex-col py-4">
