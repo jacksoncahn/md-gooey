@@ -17,10 +17,7 @@ export const useSimulationLogic = (
    * Validates the current step has all required fields filled
    */
   const isCurrentStepValid = (): boolean => {
-    if (!simulation.currentSimulation) {
-      return false
-    }
-    return validateStep(currentStep, simulation.currentSimulation)
+    return validateStep(currentStep, simulation.simName, simulation.simulationParams)
   }
 
   /**

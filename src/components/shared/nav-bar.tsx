@@ -2,7 +2,6 @@ import { Plus } from 'lucide-react'
 import { Button } from '../ui/button'
 import { ModeToggle } from './mode-toggle'
 import { useNavigate } from 'react-router'
-import { DRAFT_SIMULATION_KEY } from '@/utils/simulation.utils'
 import {client, useAuthStore} from '@/services/auth'
 
 export function NavBar({ showButton = true }: { showButton?: boolean }) {
@@ -11,7 +10,6 @@ export function NavBar({ showButton = true }: { showButton?: boolean }) {
   const { user, setUser, setSession } = useAuthStore()
 
   const handleNewSimulation = () => {
-    sessionStorage.removeItem(DRAFT_SIMULATION_KEY)
     navigate('/simulation/new/0')
   }
 

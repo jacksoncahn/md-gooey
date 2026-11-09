@@ -1,6 +1,6 @@
 import { createContext } from 'react'
+import type { SimulationParamsDraftInput } from '@/lib/backend/schemas/simulation'
 import type {
-  SimulationDraft,
   ForceField,
   WaterModel,
   BoxType,
@@ -12,14 +12,18 @@ import type {
 } from '@/types/simulation.types'
 
 interface SimulationContextType {
-  currentSimulation: SimulationDraft | null
+  //simulationParams: switch from previous 'SimulationDraft' type to match backend SimulationParamsDraftInput type
+  //additional values not part of the type but necessary for the wizard are currentSimulation
+  currentSimulation: { id: string }
+  simName: string
+  simulationParams: SimulationParamsDraftInput
   updateGromacsVersion: (version: string) => void
   updateSimulationName: (name: string) => void
   updateProteinId: (proteinId: string) => void
   updateCleanProtein: (cleanProtein: boolean) => void
   updateProteinMetadata: (metadata: ProteinMetadata | null) => void
   updateForceField: (forceField: ForceField) => void
-  updateWaterModel: (waterModel: WaterModel) => void
+  updateWaterModel: (waterModel: WaterModel | null) => void
   updateBoxDistance: (distance: number) => void
   updateBoxType: (boxType: BoxType) => void
   updatePositiveIon: (ion: PositiveIonType) => void

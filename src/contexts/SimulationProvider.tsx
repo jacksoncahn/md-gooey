@@ -1,8 +1,7 @@
-import { type ReactNode, useEffect, useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { SimulationContext } from '@/contexts/SimulationContext'
-import { type SimulationDraft } from '@/types/simulation.types'
+import type { SimulationParamsDraftInput } from '@/lib/backend/schemas/simulation'
 import type {
-  SimulationParams,
   ForceField,
   WaterModel,
   BoxType,
@@ -10,81 +9,31 @@ import type {
   NegativeIonType,
   EquilibrationOptions,
   ProteinMetadata,
-  SolventGroup,
-  Simulation
+  SolventGroup
 } from '@/types/simulation.types'
-import { DRAFT_SIMULATION_KEY, generateSimulationId, saveSimulation } from '@/utils/simulation.utils'
-
-const createInitialSimulation = (): SimulationDraft => ({
-  simName: '',
-  created_at: new Date().toISOString(),
-  updated_at: new Date().toISOString(),
-  simulation_params: null,
-  status: 'unknown'
-})
-
-function loadInitialSimulation(): SimulationDraft {
-  const fallback = createInitialSimulation()
-  if (typeof window === 'undefined') {
-    return fallback
-  }
-
-  const savedDraft = sessionStorage.getItem(DRAFT_SIMULATION_KEY)
-  if (!savedDraft) {
-    return fallback
-  }
-
-  try {
-    return JSON.parse(savedDraft) as SimulationDraft
-  } catch (error) {
-    console.error('Failed to load draft simulation:', error)
-    return fallback
-  }
-}
 
 export const SimulationProvider = ({ children }: { children: ReactNode }) => {
-  const [currentSimulation, setCurrentSimulation] = useState<SimulationDraft | null>(() => loadInitialSimulation())
+  const simulationId = ''
+  const currentSimulation = { id: simulationId }
+  const [simName, setSimName] = useState('')
+  const [simulationParams, setSimulationParams] = useState<SimulationParamsDraftInput>({})
 
-  // Load in-progress simulation from sessionStorage on mount
-  useEffect(() => {
-    if (!currentSimulation) {
-      return
-    }
-    sessionStorage.setItem(DRAFT_SIMULATION_KEY, JSON.stringify(currentSimulation))
-  }, [currentSimulation])
-
-  const updateSimulation = (updates: Partial<SimulationDraft>) => {
-    setCurrentSimulation(prev => ({
-      ...(prev ?? createInitialSimulation()),
-      ...updates,
-      updated_at: new Date().toISOString()
-    }))
-  }
-
-  const updateSimulationParam = <K extends keyof SimulationParams>(key: K, value: SimulationParams[K]) => {
-    setCurrentSimulation(prev => {
-      const base = prev ?? createInitialSimulation()
-      const params = base.simulation_params ?? {}
-
-      return {
-        ...base,
-        simulation_params: {
-          ...params,
-          [key]: value
-        },
-        updated_at: new Date().toISOString()
-      }
-    })
+  const updateSimulationParam = <K extends keyof SimulationParamsDraftInput>(
+    key: K,
+    value: SimulationParamsDraftInput[K]
+  ) => {
+    setSimulationParams(previous => ({ ...previous, [key]: value }))
   }
 
   const updateGromacsVersion = (version: string) =>
-    updateSimulationParam('gromacsVersion', version as SimulationParams['gromacsVersion'])
-  const updateSimulationName = (name: string) => updateSimulation({ simName: name })
+    updateSimulationParam('gromacsVersion', version as SimulationParamsDraftInput['gromacsVersion'])
+  const updateSimulationName = (name: string) => setSimName(name)
   const updateProteinId = (proteinId: string) => updateSimulationParam('proteinId', proteinId)
   const updateCleanProtein = (cleanProtein: boolean) => updateSimulationParam('cleanProtein', cleanProtein)
   const updateProteinMetadata = (metadata: ProteinMetadata | null) => updateSimulationParam('proteinMetadata', metadata)
   const updateForceField = (forceField: ForceField) => updateSimulationParam('forceField', forceField)
-  const updateWaterModel = (waterModel: WaterModel) => updateSimulationParam('waterModel', waterModel)
+  const updateWaterModel = (waterModel: WaterModel | null) =>
+    updateSimulationParam('waterModel', waterModel)
   const updateBoxDistance = (distance: number) => updateSimulationParam('boxDistance', distance)
   const updateBoxType = (boxType: BoxType) => updateSimulationParam('boxType', boxType)
   const updatePositiveIon = (ion: PositiveIonType) => updateSimulationParam('positiveIon', ion)
@@ -113,57 +62,37 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
     updateSimulationParam('maxRunSimulationWarnings', maxWarnings)
 
   const updateVerification = (field: 'temperature' | 'pressure' | 'system_volume', value: boolean) => {
-    setCurrentSimulation(prev => {
-      const base = prev ?? createInitialSimulation()
-      const params = base.simulation_params ?? {}
-
-      return {
-        ...base,
-        simulation_params: {
-          ...params,
-          verificationParams: {
-            ...(params.verificationParams ?? {
-              temperature: false,
-              pressure: false,
-              system_volume: false
-            }),
-            [field]: value
-          }
-        },
-        updated_at: new Date().toISOString()
+    setSimulationParams(previous => ({
+      ...previous,
+      verificationParams: {
+        temperature: previous.verificationParams?.temperature ?? false,
+        pressure: previous.verificationParams?.pressure ?? false,
+        system_volume: previous.verificationParams?.system_volume ?? false,
+        [field]: value
       }
-    })
+    }))
   }
 
   const completeSimulation = () => {
-    const sim = currentSimulation
-    if (!sim?.simName || !sim.simulation_params) {
+    if (!simName || Object.keys(simulationParams).length === 0) {
       return
     }
 
-    const completedSim: Simulation = {
-      id: sim.id ?? generateSimulationId(),
-      simName: sim.simName,
-      created_at: sim.created_at ?? new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-      simulation_params: sim.simulation_params as Simulation['simulation_params'],
-      status: 'complete'
-    }
-
-    saveSimulation(completedSim)
-    sessionStorage.removeItem(DRAFT_SIMULATION_KEY)
-    setCurrentSimulation(createInitialSimulation())
+    setSimName('')
+    setSimulationParams({})
   }
 
   const resetSimulation = () => {
-    sessionStorage.removeItem(DRAFT_SIMULATION_KEY)
-    setCurrentSimulation(createInitialSimulation())
+    setSimName('')
+    setSimulationParams({})
   }
 
   return (
     <SimulationContext.Provider
       value={{
         currentSimulation,
+        simName,
+        simulationParams,
         updateGromacsVersion,
         updateSimulationName,
         updateProteinId,

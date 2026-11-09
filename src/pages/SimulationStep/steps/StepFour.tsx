@@ -12,7 +12,7 @@ import { STEP_CONFIG } from '@/constants/simulation.constants'
  */
 export default function StepFour() {
   const simulation = useSimulation()
-  const params = simulation.currentSimulation?.simulation_params
+  const params = simulation.simulationParams
   const { title, description } = STEP_CONFIG[4]
 
   return (
@@ -37,11 +37,11 @@ export default function StepFour() {
         <ControlledCombobox
           label="Box Type"
           items={Object.values(BoxTypes)}
-          value={params?.boxType}
+          value={params.boxType ?? undefined}
           onChange={value => simulation.updateBoxType(value as BoxType)}
         />
       </div>
-      <CodeBlock code={generateStepCommand(4, simulation.currentSimulation?.simulation_params)} />
+      <CodeBlock code={generateStepCommand(4, simulation.simulationParams)} />
     </div>
   )
 }

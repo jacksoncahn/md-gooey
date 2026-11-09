@@ -1,9 +1,11 @@
 import {
   WaterModelCoordinateTemplates,
-  type Simulation,
-  type SimulationParams,
-  type SimulationDraft
+  type Simulation
 } from '@/types/simulation.types'
+import {
+  simulationParamsDraftSchema,
+  type SimulationParamsDraftInput
+} from '@/lib/backend/schemas/simulation'
 
 /**
  * Echo values for different gmx energy command outputs.
@@ -21,7 +23,7 @@ const ECHO_VALUES = {
  * Resolves the display value for each parameter used across command generation,
  * falling back to a bracketed placeholder when the value hasn't been set yet.
  */
-function resolveDisplayParams(params?: Partial<SimulationParams> | null) {
+function resolveDisplayParams(params?: SimulationParamsDraftInput | null) {
   return {
     gromacsVersion: params?.gromacsVersion || '[GROMACS_VERSION]',
     proteinId: params?.proteinId || '[PDB_ID]',
@@ -61,7 +63,7 @@ function waterModelCoordinateFile(waterModel: string): string {
  */
 export function generateStepCommand(
   step: number,
-  params?: Partial<SimulationParams> | null,
+  params?: SimulationParamsDraftInput | null,
   inBashScript: boolean = false
 ): string {
   const { gromacsVersion, proteinId, forceField, waterModel, boxType, boxDistance, positiveIon, negativeIon } =
@@ -158,22 +160,39 @@ export function generateStepCommand(
  * @param useISODate - Use ISO date format (default: true)
  * @returns Complete bash script as a string
  */
-export function generateCompleteBashScript(
-  simulation: Simulation | Partial<Simulation> | SimulationDraft | null | undefined,
-  useISODate: boolean = true
+
+//unused
+// export function generateCompleteBashScript(
+//   simulation: Simulation | Partial<Simulation> | null | undefined,
+//   useISODate: boolean = true
+// ): string {
+//   if (!simulation) {
+//     return ''
+//   }
+
+//   const simName = simulation.simName || 'Unknown Simulation'
+//   const dateString = useISODate
+//     ? new Date().toISOString()
+//     : simulation.created_at
+//       ? new Date(simulation.created_at).toLocaleString()
+//       : new Date().toLocaleString()
+
+//   const params = simulationParamsDraftSchema.parse(simulation.simulation_params)
+//   return buildCompleteBashScript(simName, params, dateString)
+// }
+
+export function generateCompleteBashScriptFromSettings(
+  simName: string,
+  params: SimulationParamsDraftInput
 ): string {
-  if (!simulation) {
-    return ''
-  }
+  return buildCompleteBashScript(simName || 'Unknown Simulation', params, new Date().toISOString())
+}
 
-  const params = simulation.simulation_params
-  const simName = simulation.simName || 'Unknown Simulation'
-  const dateString = useISODate
-    ? new Date().toISOString()
-    : simulation.created_at
-      ? new Date(simulation.created_at).toLocaleString()
-      : new Date().toLocaleString()
-
+function buildCompleteBashScript(
+  simName: string,
+  params: SimulationParamsDraftInput,
+  dateString: string
+): string {
   const {
     gromacsVersion,
     proteinId,

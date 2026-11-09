@@ -18,7 +18,7 @@ export const usePDBLookup = () => {
    * Perform PDB lookup with validation and metadata fetching
    */
   const handlePDBLookup = async () => {
-    const params = simulation.currentSimulation?.simulation_params
+    const params = simulation.simulationParams
     const proteinId = (params?.proteinId || '').trim().toUpperCase()
 
     if (!isValidPDBId(proteinId)) {

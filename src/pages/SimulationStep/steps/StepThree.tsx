@@ -17,7 +17,7 @@ import { STEP_CONFIG } from '@/constants/simulation.constants'
  */
 export default function StepThree() {
   const simulation = useSimulation()
-  const params = simulation.currentSimulation?.simulation_params
+  const params = simulation.simulationParams
   const { title, description } = STEP_CONFIG[3]
 
   /**
@@ -29,7 +29,7 @@ export default function StepThree() {
     if (!forceField) {
       return Object.values(WaterModels)
     }
-    return ForceFieldToWaterModelMap[forceField] || Object.values(WaterModels)
+    return ForceFieldToWaterModelMap[forceField]
   }
 
   /**
@@ -44,7 +44,7 @@ export default function StepThree() {
 
     // Reset water model if it's not compatible with the new force field
     if (currentWaterModel && !allowedModels.includes(currentWaterModel)) {
-      simulation.updateWaterModel('' as WaterModel)
+      simulation.updateWaterModel(null)
     }
   }
 
@@ -56,18 +56,18 @@ export default function StepThree() {
         <ControlledCombobox
           label="Force Field"
           items={Object.values(ForceFields)}
-          value={params?.forceField}
+          value={params.forceField ?? undefined}
           onChange={value => handleForceFieldChange(value as ForceField)}
         />
         <ControlledCombobox
           label="Water Model"
           items={getAllowedWaterModels()}
-          value={params?.waterModel}
-          onChange={value => simulation.updateWaterModel(value as WaterModel)}
+          value={params.waterModel ?? undefined}
+          onChange={value => simulation.updateWaterModel((value as WaterModel) || null)}
           placeholder={params?.forceField ? 'Select water model' : 'Select force field first'}
         />
       </div>
-      <CodeBlock code={generateStepCommand(3, simulation.currentSimulation?.simulation_params)} />
+      <CodeBlock code={generateStepCommand(3, simulation.simulationParams)} />
     </div>
   )
 }

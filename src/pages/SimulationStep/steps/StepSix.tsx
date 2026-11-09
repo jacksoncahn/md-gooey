@@ -13,7 +13,7 @@ export default function StepSix() {
   const simulation = useSimulation()
   const { title, description } = STEP_CONFIG[6]
 
-  const params = simulation.currentSimulation?.simulation_params
+  const params = simulation.simulationParams
   const isMinimizationWarningEnabled = Boolean(params?.enableMaxMinimizationWarning)
 
   return (
@@ -28,7 +28,7 @@ export default function StepSix() {
         }}
         onValueChange={value => simulation.updateMinimizationMaxWarnings(value)}
       />
-      <CodeBlock code={generateStepCommand(6, simulation.currentSimulation?.simulation_params)} />
+      <CodeBlock code={generateStepCommand(6, simulation.simulationParams)} />
     </div>
   )
 }

@@ -7,7 +7,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 
 export default function StepOne() {
   const simulation = useSimulation()
-  const params = simulation.currentSimulation?.simulation_params
+  const params = simulation.simulationParams
 
   const { title, description } = STEP_CONFIG[1]
 
@@ -19,7 +19,7 @@ export default function StepOne() {
         label="Gromacs Version"
         placeholder="version"
         items={Object.values(GromacsVersions)}
-        value={params?.gromacsVersion}
+        value={params.gromacsVersion ?? undefined}
         onChange={value => simulation.updateGromacsVersion(value as GromacsVersion)}
         horizontal={true}
       />

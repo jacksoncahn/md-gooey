@@ -2,7 +2,7 @@ import { Button } from '@/components/ui/button'
 import { Copy, Download } from 'lucide-react'
 import { useSimulation } from '@/hooks/useSimulation'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
-import { generateCompleteBashScript } from '@/utils/gromacs.utils'
+import { generateCompleteBashScriptFromSettings } from '@/utils/gromacs.utils'
 import { downloadTextFile } from '@/utils/download.utils'
 import { STEP_CONFIG } from '@/constants/simulation.constants'
 
@@ -20,7 +20,7 @@ export default function StepTen() {
    * Copy the bash script to clipboard
    */
   const handleCopyBashScript = async () => {
-    const script = generateCompleteBashScript(simulation.currentSimulation)
+    const script = generateCompleteBashScriptFromSettings(simulation.simName, simulation.simulationParams)
     await copy(script)
   }
 
@@ -28,8 +28,8 @@ export default function StepTen() {
    * Download the bash script as a .sh file
    */
   const handleDownloadBashScript = () => {
-    const script = generateCompleteBashScript(simulation.currentSimulation)
-    const simName = simulation.currentSimulation?.simName || 'simulation'
+    const script = generateCompleteBashScriptFromSettings(simulation.simName, simulation.simulationParams)
+    const simName = simulation.simName || 'simulation'
     const filename = `${simName.replace(/\s+/g, '_')}_gromacs.sh`
     downloadTextFile(script, filename)
   }
@@ -45,7 +45,9 @@ export default function StepTen() {
         <div className="relative flex flex-col gap-2">
           {/* Bash Script Preview */}
           <pre className="bg-card p-4 rounded-lg max-w-full w-full whitespace-pre-wrap wrap-break-word max-h-72 overflow-y-auto text-left">
-            <code className="text-xs">{generateCompleteBashScript(simulation.currentSimulation)}</code>
+            <code className="text-xs">
+              {generateCompleteBashScriptFromSettings(simulation.simName, simulation.simulationParams)}
+            </code>
           </pre>
 
           {/* Copy and Download Buttons */}

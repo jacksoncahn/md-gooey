@@ -4,8 +4,8 @@ import { Badge } from '@/components/ui/badge'
 import { ChevronLeft, Copy, Download, Pencil } from 'lucide-react'
 import { useParams, useNavigate } from 'react-router'
 import { useMemo } from 'react'
-import { DRAFT_SIMULATION_KEY, getSimulationById } from '@/utils/simulation.utils'
-import { generateCompleteBashScript } from '@/utils/gromacs.utils'
+import { getSimulationById } from '@/utils/simulation.utils'
+import { generateCompleteBashScriptFromSettings } from '@/utils/gromacs.utils'
 import { downloadTextFile } from '@/utils/download.utils'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
 import { AppFooter } from '@/components/shared/app-footer'
@@ -24,14 +24,14 @@ export default function SimulationDetail() {
   }, [id])
 
   const script = useMemo(() => {
-    return simulation ? generateCompleteBashScript(simulation, false) : ''
+    return ''
+    // return simulation ? generateCompleteBashScriptFromSettings(simulation, false) : ''
   }, [simulation])
 
   const handleEditSimulation = () => {
     if (!simulation) {
       return
     }
-    sessionStorage.setItem(DRAFT_SIMULATION_KEY, JSON.stringify(simulation))
     navigate('/simulation/new/0')
   }
 

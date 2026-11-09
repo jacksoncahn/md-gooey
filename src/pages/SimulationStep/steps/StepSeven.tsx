@@ -13,7 +13,7 @@ import { MaxWarnings } from '@/components/simulation/max-warnings'
  */
 export default function StepSeven() {
   const simulation = useSimulation()
-  const params = simulation.currentSimulation?.simulation_params
+  const params = simulation.simulationParams
   const { title, description } = STEP_CONFIG[7]
   const equilibrationType = params?.equilibrationOptions
 
@@ -30,7 +30,7 @@ export default function StepSeven() {
         label="Equilibration Type"
         items={['None', 'NPT', 'NVT', 'Both']}
         placeholder="eg. npt"
-        value={equilibrationType}
+        value={equilibrationType ?? undefined}
         onChange={value => simulation.updateEquilibration(value.toLowerCase() as EquilibrationOptions)}
         horizontal
       />
@@ -53,7 +53,7 @@ export default function StepSeven() {
             onValueChange={value => simulation.updateMaxEquilibrationWarnings(value)}
           />
 
-          <CodeBlock code={generateStepCommand(7, simulation.currentSimulation?.simulation_params)} />
+          <CodeBlock code={generateStepCommand(7, simulation.simulationParams)} />
         </>
       )}
     </div>

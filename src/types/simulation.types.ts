@@ -92,6 +92,7 @@ export const ForceFields = {
 } as const
 
 export const ForceField = z.union([
+  z.literal(ForceFields.AMBER03),
   z.literal(ForceFields.AMBER94),
   z.literal(ForceFields.AMBER96),
   z.literal(ForceFields.AMBER99),
@@ -140,6 +141,15 @@ export const WaterModel = z.union([
 export type WaterModel = z.infer<typeof WaterModel>
 
 export const ForceFieldToWaterModelMap: Record<ForceField, WaterModel[]> = {
+  [ForceFields.AMBER03]: [
+    WaterModels.None,
+    WaterModels.SPC,
+    WaterModels.SPC_E,
+    WaterModels.TIP3P,
+    WaterModels.TIP4P,
+    WaterModels.TIP4P_EW,
+    WaterModels.TIP5P
+  ],
   [ForceFields.AMBER94]: [
     WaterModels.None,
     WaterModels.SPC,

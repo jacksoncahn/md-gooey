@@ -12,7 +12,7 @@ import { Checkbox } from '@/components/ui/checkbox'
  */
 export default function StepEight() {
   const simulation = useSimulation()
-  const params = simulation.currentSimulation?.simulation_params
+  const params = simulation.simulationParams
   const showCodeBlock =
     params?.verificationParams?.temperature ||
     params?.verificationParams?.pressure ||
@@ -64,7 +64,7 @@ export default function StepEight() {
         </Field>
       </FieldGroup>
 
-      {showCodeBlock && <CodeBlock code={generateStepCommand(8, simulation.currentSimulation?.simulation_params)} />}
+      {showCodeBlock && <CodeBlock code={generateStepCommand(8, simulation.simulationParams)} />}
     </div>
   )
 }

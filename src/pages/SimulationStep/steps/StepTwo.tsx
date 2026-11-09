@@ -20,7 +20,7 @@ import type { ProteinMetadata } from '@/types/simulation.types'
  */
 export default function StepTwo() {
   const simulation = useSimulation()
-  const params = simulation.currentSimulation?.simulation_params
+  const params = simulation.simulationParams
   const { title, description } = STEP_CONFIG[2]
 
   const { handlePDBLookup, lookupStatus, lookupError } = usePDBLookup()
@@ -95,7 +95,7 @@ export default function StepTwo() {
           </Field>
         </FieldGroup>
       </div>
-      <CodeBlock code={generateStepCommand(currentStep, simulation.currentSimulation?.simulation_params)} />
+      <CodeBlock code={generateStepCommand(currentStep, simulation.simulationParams)} />
     </div>
   )
 }

@@ -1,18 +1,10 @@
-import type { ProteinMetadata, Simulation, SimulationDraft } from '@/types/simulation.types'
+import type { SimulationParamsDraftInput } from '@/lib/backend/schemas/simulation'
+import type { ProteinMetadata, Simulation } from '@/types/simulation.types'
 
-const SIMULATIONS_KEY = 'gromacs-simulations'
-export const DRAFT_SIMULATION_KEY = 'simulation-draft'
-
-// STORAGE UTILITIES
+let simulationsInMemory: Simulation[] = []
 
 export const getAllSimulations = (): Simulation[] => {
-  try {
-    const stored = localStorage.getItem(SIMULATIONS_KEY)
-    return stored ? JSON.parse(stored) : []
-  } catch (error) {
-    console.error('Failed to load simulations from localStorage:', error)
-    return []
-  }
+  return []
 }
 
 export const getSimulationById = (id: number): Simulation | null => {
@@ -21,60 +13,44 @@ export const getSimulationById = (id: number): Simulation | null => {
 }
 
 export const saveSimulation = (simulation: Simulation): void => {
-  try {
-    const simulations = getAllSimulations()
-    const existingIndex = simulations.findIndex(sim => sim.id === simulation.id)
-
-    if (existingIndex >= 0) {
-      simulations[existingIndex] = simulation
-    } else {
-      simulations.push(simulation)
-    }
-
-    localStorage.setItem(SIMULATIONS_KEY, JSON.stringify(simulations))
-  } catch (error) {
-    console.error('Failed to save simulation to localStorage:', error)
+  const existingIndex = simulationsInMemory.findIndex(sim => sim.id === simulation.id)
+  if (existingIndex >= 0) {
+    simulationsInMemory[existingIndex] = simulation
+  } else {
+    simulationsInMemory.push(simulation)
   }
 }
 
 export const deleteSimulation = (id: number): void => {
-  try {
-    const simulations = getAllSimulations()
-    const filtered = simulations.filter(sim => sim.id !== id)
-    localStorage.setItem(SIMULATIONS_KEY, JSON.stringify(filtered))
-  } catch (error) {
-    console.error('Failed to delete simulation from localStorage:', error)
-  }
+  simulationsInMemory = simulationsInMemory.filter(sim => sim.id !== id)
 }
 
 export const generateSimulationId = (): number => {
-  const simulations = getAllSimulations()
-  if (simulations.length === 0) {
+  if (simulationsInMemory.length === 0) {
     return 1
   }
-  return Math.max(...simulations.map(sim => sim.id)) + 1
+  return Math.max(...simulationsInMemory.map(sim => sim.id)) + 1
 }
 
 // VALIDATION UTILITIES
 
-const validators: Record<number, (simulation: SimulationDraft) => boolean> = {
-  0: simulation => Boolean(simulation.simName && simulation.simName.trim().length > 0),
-  1: ({ simulation_params: params }) => Boolean(params?.gromacsVersion),
-  2: ({ simulation_params: params }) =>
+const validators: Record<number, (params: SimulationParamsDraftInput) => boolean> = {
+  1: params => Boolean(params.gromacsVersion),
+  2: params =>
     Boolean(params?.proteinId?.trim()) &&
     Boolean(params?.proteinMetadata) &&
     params?.proteinMetadata?.entryId.toUpperCase() === params?.proteinId?.trim().toUpperCase(),
-  3: ({ simulation_params: params }) => Boolean(params?.forceField) && Boolean(params?.waterModel),
-  4: ({ simulation_params: params }) =>
+  3: params => Boolean(params.forceField) && Boolean(params.waterModel),
+  4: params =>
     Boolean(params?.boxDistance) && (params?.boxDistance ?? 0) > 0 && Boolean(params?.boxType),
-  5: ({ simulation_params: params }) =>
+  5: params =>
     Boolean(params?.positiveIon) &&
     Boolean(params?.negativeIon) &&
     Boolean(params?.solventGroup) &&
     (params?.enableMaxIonsWarning ? params?.maxIonWarnings != null : true),
-  6: ({ simulation_params: params }) =>
+  6: params =>
     params?.enableMaxMinimizationWarning ? params.maxMinimizationWarnings != null : true,
-  7: ({ simulation_params: params }) =>
+  7: params =>
     Boolean(params?.equilibrationOptions) &&
     ((params?.equilibrationOptions === 'nvt' ||
       params?.equilibrationOptions === 'npt' ||
@@ -83,8 +59,9 @@ const validators: Record<number, (simulation: SimulationDraft) => boolean> = {
       ? params?.maxEquilibrationWarnings != null
       : true),
   8: () => true,
-  9: ({ simulation_params: params }) =>
+  9: params =>
     params?.enableRunSimulationWarning ? params.maxRunSimulationWarnings != null : true,
+  0: () => true,
   10: () => true
 }
 
@@ -92,12 +69,16 @@ const validators: Record<number, (simulation: SimulationDraft) => boolean> = {
  * Validation rules for each step
  * Returns true if the step has all required fields filled
  */
-export const validateStep = (step: number, simulation: SimulationDraft | null): boolean => {
-  if (!simulation) {
-    return false
+export const validateStep = (
+  step: number,
+  simName: string,
+  simulationParams: SimulationParamsDraftInput
+): boolean => {
+  if (step === 0) {
+    return Boolean(simName.trim())
   }
 
-  return Boolean(validators[step]?.(simulation))
+  return Boolean(validators[step]?.(simulationParams))
 }
 
 /**

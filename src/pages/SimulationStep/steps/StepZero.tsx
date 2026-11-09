@@ -17,7 +17,7 @@ export default function StepZero() {
         id="simulation-name"
         placeholder="eg. Adenylate Kinase in Water"
         className="mt-2"
-        value={simulation.currentSimulation?.simName || ''}
+        value={simulation.simName}
         onChange={e => simulation.updateSimulationName(e.target.value)}
       />
     </div>

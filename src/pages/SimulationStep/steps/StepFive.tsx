@@ -22,7 +22,7 @@ import { MaxWarnings } from '@/components/simulation/max-warnings'
  */
 export default function StepFive() {
   const simulation = useSimulation()
-  const params = simulation.currentSimulation?.simulation_params
+  const params = simulation.simulationParams
   const { title, description } = STEP_CONFIG[5]
 
   const isNeutralizeChecked = Boolean(params?.neutralizeSystem)
@@ -38,13 +38,13 @@ export default function StepFive() {
           <ControlledCombobox
             label="Positive Ion"
             items={Object.values(PositiveIonTypes)}
-            value={params?.positiveIon}
+            value={params.positiveIon ?? undefined}
             onChange={value => simulation.updatePositiveIon(value as PositiveIonType)}
           />
           <ControlledCombobox
             label="Negative Ion"
             items={Object.values(NegativeIonTypes)}
-            value={params?.negativeIon}
+            value={params.negativeIon ?? undefined}
             onChange={value => simulation.updateNegativeIon(value as NegativeIonType)}
           />
         </div>
@@ -54,7 +54,7 @@ export default function StepFive() {
           <ControlledCombobox
             label="Solvent Group"
             items={Object.values(SolventGroups)}
-            value={params?.solventGroup}
+            value={params.solventGroup ?? undefined}
             onChange={value => simulation.updateSolventGroup(value as 'SOL')}
           />
           <div className="flex flex-col gap-2">
@@ -101,7 +101,7 @@ export default function StepFive() {
         />
       </div>
 
-      <CodeBlock code={generateStepCommand(5, simulation.currentSimulation?.simulation_params)} />
+      <CodeBlock code={generateStepCommand(5, simulation.simulationParams)} />
     </div>
   )
 }

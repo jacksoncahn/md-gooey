@@ -11,7 +11,7 @@ import { MaxWarnings } from '@/components/simulation/max-warnings'
  */
 export default function StepNine() {
   const simulation = useSimulation()
-  const params = simulation.currentSimulation?.simulation_params
+  const params = simulation.simulationParams
   const { title, description } = STEP_CONFIG[9]
 
   const isRunWarningEnabled = Boolean(params?.enableRunSimulationWarning)
@@ -29,7 +29,7 @@ export default function StepNine() {
         }}
         onValueChange={value => simulation.updateMaxRunSimulationWarnings(value)}
       />
-      <CodeBlock code={generateStepCommand(9, simulation.currentSimulation?.simulation_params)} />
+      <CodeBlock code={generateStepCommand(9, simulation.simulationParams)} />
     </div>
   )
 }
