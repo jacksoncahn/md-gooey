@@ -4,7 +4,7 @@ import { client} from "@/services/auth"
 import { useState, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { useNavigate } from 'react-router'
+// import { useNavigate } from 'react-router'
 import { useAuthStore, signUp, signIn } from '@/services/auth'
 
 export default function App() {

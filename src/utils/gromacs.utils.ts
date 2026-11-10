@@ -1,9 +1,9 @@
 import {
   WaterModelCoordinateTemplates,
-  type Simulation
+  // type Simulation
 } from '@/types/simulation.types'
 import {
-  simulationParamsDraftSchema,
+  // simulationParamsDraftSchema,
   type SimulationParamsDraftInput
 } from '@/lib/backend/schemas/simulation'
 
