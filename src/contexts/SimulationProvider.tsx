@@ -1,6 +1,12 @@
 import { type ReactNode, useState } from 'react'
 import { SimulationContext } from '@/contexts/SimulationContext'
 import type { SimulationParamsDraftInput } from '@/lib/backend/schemas/simulation'
+import {
+  createSimulation as createSimulationRequest,
+  getSimulation as getSimulationRequest,
+  updateSimulation as updateSimulationRequest
+} from '@/lib/backend/api'
+import type { SimulationRecord } from '@/lib/backend/client/mapping'
 import type {
   ForceField,
   WaterModel,
@@ -14,9 +20,67 @@ import type {
 
 export const SimulationProvider = ({ children }: { children: ReactNode }) => {
   const simulationId = ''
-  const currentSimulation = { id: simulationId }
+  const [currentSimulation, setCurrentSimulation] = useState<{
+    id: string
+    currentVersion?: number
+    simName?: string
+    simulation_params?: SimulationParamsDraftInput
+  }>({ id: simulationId })
   const [simName, setSimName] = useState('')
   const [simulationParams, setSimulationParams] = useState<SimulationParamsDraftInput>({})
+
+  const createSimulation = async () => {
+    const result = await createSimulationRequest({ simName, settings: simulationParams })
+    setCurrentSimulation({
+      id: result.id,
+      currentVersion: result.version,
+      simName,
+      simulation_params: simulationParams
+    })
+    return result
+  }
+
+  const updateSimulation = async () => {
+    if (
+      !currentSimulation.id ||
+      currentSimulation.currentVersion === undefined ||
+      currentSimulation.simName === undefined ||
+      currentSimulation.simulation_params === undefined
+    ) {
+      throw new Error('Cannot update a simulation before loading or creating it')
+    }
+
+    const result = await updateSimulationRequest({
+      simulationId: currentSimulation.id,
+      expectedVersion: currentSimulation.currentVersion,
+      saved: {
+        simName: currentSimulation.simName,
+        settings: currentSimulation.simulation_params
+      },
+      edited: { simName, settings: simulationParams }
+    })
+
+    if (result) {
+      setCurrentSimulation({
+        id: result.id,
+        currentVersion: result.version,
+        simName,
+        simulation_params: simulationParams
+      })
+    }
+
+    return result
+  }
+
+  const getSimulationById = async (id: string): Promise<SimulationRecord | null> => {
+    const simulation = await getSimulationRequest(id)
+    if (simulation) {
+      setCurrentSimulation(simulation)
+      setSimName(simulation.simName)
+      setSimulationParams(simulation.simulation_params)
+    }
+    return simulation
+  }
 
   const updateSimulationParam = <K extends keyof SimulationParamsDraftInput>(
     key: K,
@@ -78,11 +142,13 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
       return
     }
 
+    setCurrentSimulation({ id: simulationId })
     setSimName('')
     setSimulationParams({})
   }
 
   const resetSimulation = () => {
+    setCurrentSimulation({ id: simulationId })
     setSimName('')
     setSimulationParams({})
   }
@@ -93,6 +159,9 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
         currentSimulation,
         simName,
         simulationParams,
+        createSimulation,
+        updateSimulation,
+        getSimulationById,
         updateGromacsVersion,
         updateSimulationName,
         updateProteinId,
