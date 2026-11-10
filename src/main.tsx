@@ -26,6 +26,9 @@ const router = createBrowserRouter([
         children: [{ path: ':stepNumber', Component: SimulationStep }]
       },
       { path: 'simulation/:id', Component: SimulationDetail },
+      {path: 'simulation/edit/:id', Component: CreateSimulation,
+        children: [{path: ':stepNumber', Component: SimulationStep}]
+      },
       { path: '*', Component: NotFound }
     ]
   }

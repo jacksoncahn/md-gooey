@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import { useSimulation } from '@/hooks/useSimulation'
 import { validateStep } from '@/utils/simulation.utils'
 
@@ -12,6 +12,7 @@ export const useSimulationLogic = (
   navigate: ReturnType<typeof useNavigate>
 ) => {
   const simulation = useSimulation()
+  const { pathname } = useLocation()
 
   /**
    * Validates the current step has all required fields filled
@@ -26,14 +27,14 @@ export const useSimulationLogic = (
   const handleNext = async () => {
 
     try {
-      if (currentStep === 0) {
+      if (currentStep === 0 && !simulation.previousSnapshot.id) {
         await simulation.createSimulation()
       } else {
         await simulation.updateSimulation()
       }
 
       if (currentStep < totalSteps - 1) {
-        navigate(`/simulation/new/${currentStep + 1}`)
+        navigate(`${pathname.replace(/\/[^/]+$/, '')}/${currentStep + 1}`)
       } else {
         simulation.completeSimulation()
         navigate('/dashboard')
@@ -49,7 +50,7 @@ export const useSimulationLogic = (
    */
   const handlePrevious = () => {
     if (currentStep > 0) {
-      navigate(`/simulation/new/${currentStep - 1}`)
+      navigate(`${pathname.replace(/\/[^/]+$/, '')}/${currentStep - 1}`)
     }
   }
 

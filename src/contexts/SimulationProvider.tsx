@@ -17,9 +17,15 @@ import type {
   ProteinMetadata,
   SolventGroup
 } from '@/types/simulation.types'
+import { useParams } from 'react-router'
+import { useEffect } from 'react'
 
 export const SimulationProvider = ({ children }: { children: ReactNode }) => {
-  const simulationId = ''
+  
+  const { id } = useParams()
+
+  const simulationId = id? id : ''
+  const [refreshOnFocus, setRefreshOnFocus] = useState(0)
 
   const [previousSnapshot, setPreviousSnapshot] = useState<{
     id?: string
@@ -27,6 +33,46 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
     simName?: string
     simulation_params?: SimulationParamsDraftInput
   }>({ id: simulationId })
+
+  useEffect(() => {
+    async function fetchSimulation(id: string) {
+      try {
+        console.log('calling fetchSimulation (inside SimulationProvider) for: ', id)
+        const result = await getSimulationRequest(id)
+        if (!result) {
+          console.log('no simulation found for simulationId: ', id)
+          return
+        }
+
+        setPreviousSnapshot({
+          id: result.id,
+          currentVersion: result.currentVersion,
+          simName: result.simName,
+          simulation_params: result.simulation_params
+        })
+
+        setSimulationParams(result.simulation_params)
+        setSimName(result.simName)
+      } catch (error) {
+        console.log('error fetching simulation from id in route params: ', error)
+      }
+    }
+
+    if (simulationId !== '') {
+      void fetchSimulation(simulationId)
+    }
+  }, [simulationId, refreshOnFocus])
+
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        setRefreshOnFocus(refresh => refresh + 1)
+      }
+    }
+
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange)
+  }, [])
 
   const [simName, setSimName] = useState('')
   const [simulationParams, setSimulationParams] = useState<SimulationParamsDraftInput>({})

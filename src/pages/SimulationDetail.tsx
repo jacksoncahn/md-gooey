@@ -41,7 +41,7 @@ export default function SimulationDetail() {
     if (!simulation) {
       return
     }
-    navigate('/simulation/new/0')
+    navigate(`/simulation/edit/${simulation.id}/0`)
   }
 
   const handleCopyScript = async () => {
