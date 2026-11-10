@@ -34,6 +34,12 @@ const badgeMap: Record<string, JSX.Element> = {
       <Circle data-icon="inline-start" className="fill-secondary text-secondary" />
       Paused
     </Badge>
+  ),
+  unknown: (
+    <Badge variant="outline">
+      <Circle data-icon="inline-start" className="fill-secondary text-secondary" />
+      Status Unknown
+    </Badge>
   )
 }
 
