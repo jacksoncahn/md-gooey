@@ -8,7 +8,7 @@ type SimulationStatus = 'paused' | 'running' | 'complete' | 'unknown'
 
 interface SimulationCardProps {
   simulation: {
-    id: number
+    id: string
     name: string
     proteinID: string
     status: string

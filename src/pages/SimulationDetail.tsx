@@ -3,30 +3,39 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { ChevronLeft, Copy, Download, Pencil } from 'lucide-react'
 import { useParams, useNavigate } from 'react-router'
-import { useMemo } from 'react'
-import { getSimulationById } from '@/utils/simulation.utils'
+import { useEffect, useMemo, useState } from 'react'
+import { getSimulation } from '@/lib/backend/api'
+import type { SimulationRecord } from '@/lib/backend/client/mapping'
 import { generateCompleteBashScriptFromSettings } from '@/utils/gromacs.utils'
 import { downloadTextFile } from '@/utils/download.utils'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
 import { AppFooter } from '@/components/shared/app-footer'
-import type { SimulationParams } from '@/types/simulation.types'
 
 export default function SimulationDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { copied, error: copyError, copy } = useCopyToClipboard()
+  const [simulation, setSimulation] = useState<SimulationRecord | null>()
 
-  const simulation = useMemo(() => {
-    if (!id) {
-      return null
+  useEffect(() => {
+    setSimulation(undefined)
+    if (id) {
+      getSimulation(id)
+        .then(setSimulation)
+        .catch(error => {
+          console.error('Failed to load simulation:', error)
+          setSimulation(null)
+        })
     }
-    return getSimulationById(parseInt(id))
   }, [id])
 
-  const script = useMemo(() => {
-    return ''
-    // return simulation ? generateCompleteBashScriptFromSettings(simulation, false) : ''
-  }, [simulation])
+  const script = useMemo(
+    () =>
+      simulation
+        ? generateCompleteBashScriptFromSettings(simulation.simName, simulation.simulation_params)
+        : '',
+    [simulation]
+  )
 
   const handleEditSimulation = () => {
     if (!simulation) {
@@ -56,7 +65,13 @@ export default function SimulationDetail() {
       <main>
         <NavBar />
         <div className="flex flex-col items-center justify-center p-8">
-          <p className="text-lg">Simulation not found</p>
+          <p className="text-lg">
+            {simulation === undefined
+              ? id
+                ? 'Loading simulation...'
+                : 'Simulation ID is missing'
+              : 'Simulation not found'}
+          </p>
           <Button variant="outline" className="mt-4" onClick={() => navigate('/dashboard')}>
             <ChevronLeft />
             Back to Dashboard
@@ -66,7 +81,7 @@ export default function SimulationDetail() {
     )
   }
 
-  const params = simulation.simulation_params as SimulationParams
+  const params = simulation.simulation_params
 
   return (
     <main className="py-4">
