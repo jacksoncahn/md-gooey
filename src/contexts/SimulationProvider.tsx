@@ -20,18 +20,20 @@ import type {
 
 export const SimulationProvider = ({ children }: { children: ReactNode }) => {
   const simulationId = ''
-  const [currentSimulation, setCurrentSimulation] = useState<{
-    id: string
+
+  const [previousSnapshot, setPreviousSnapshot] = useState<{
+    id?: string
     currentVersion?: number
     simName?: string
     simulation_params?: SimulationParamsDraftInput
   }>({ id: simulationId })
+
   const [simName, setSimName] = useState('')
   const [simulationParams, setSimulationParams] = useState<SimulationParamsDraftInput>({})
 
   const createSimulation = async () => {
     const result = await createSimulationRequest({ simName, settings: simulationParams })
-    setCurrentSimulation({
+    setPreviousSnapshot({
       id: result.id,
       currentVersion: result.version,
       simName,
@@ -42,26 +44,26 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
 
   const updateSimulation = async () => {
     if (
-      !currentSimulation.id ||
-      currentSimulation.currentVersion === undefined ||
-      currentSimulation.simName === undefined ||
-      currentSimulation.simulation_params === undefined
+      !previousSnapshot.id ||
+      previousSnapshot.currentVersion === undefined ||
+      previousSnapshot.simName === undefined ||
+      previousSnapshot.simulation_params === undefined
     ) {
       throw new Error('Cannot update a simulation before loading or creating it')
     }
 
     const result = await updateSimulationRequest({
-      simulationId: currentSimulation.id,
-      expectedVersion: currentSimulation.currentVersion,
+      simulationId: previousSnapshot.id,
+      expectedVersion: previousSnapshot.currentVersion,
       saved: {
-        simName: currentSimulation.simName,
-        settings: currentSimulation.simulation_params
+        simName: previousSnapshot.simName,
+        settings: previousSnapshot.simulation_params
       },
       edited: { simName, settings: simulationParams }
     })
 
     if (result) {
-      setCurrentSimulation({
+      setPreviousSnapshot({
         id: result.id,
         currentVersion: result.version,
         simName,
@@ -75,7 +77,7 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
   const getSimulationById = async (id: string): Promise<SimulationRecord | null> => {
     const simulation = await getSimulationRequest(id)
     if (simulation) {
-      setCurrentSimulation(simulation)
+      setPreviousSnapshot(simulation)
       setSimName(simulation.simName)
       setSimulationParams(simulation.simulation_params)
     }
@@ -142,13 +144,11 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
       return
     }
 
-    setCurrentSimulation({ id: simulationId })
-    setSimName('')
-    setSimulationParams({})
+    resetSimulation()
   }
 
   const resetSimulation = () => {
-    setCurrentSimulation({ id: simulationId })
+    setPreviousSnapshot({})
     setSimName('')
     setSimulationParams({})
   }
@@ -156,7 +156,7 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
   return (
     <SimulationContext.Provider
       value={{
-        currentSimulation,
+        previousSnapshot,
         simName,
         simulationParams,
         createSimulation,

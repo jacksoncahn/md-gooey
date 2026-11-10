@@ -1,5 +1,13 @@
 import { client } from '@/services/auth'
 
+export type DataApiClientOptions = {
+  idleMs?: number
+  warmUpBackoffMs?: number[]
+  retryBackoffMs?: number[]
+  sleep?: (ms: number) => Promise<void>
+  now?: () => number
+}
+
 export type SimulationSettings = Record<string, unknown>
 
 export type SaveResult = { id: string; version: number; is_complete: boolean }
@@ -55,13 +63,35 @@ function getErrorDetails(error: unknown, status: number) {
   return { code: null, message: `HTTP ${status}` }
 }
 
-export function createDataApiClient(): DataApiClient {
+export function isColdStartError(error: unknown): boolean {
+  if (!(error instanceof DataApiError)) {
+    return false
+  }
+  if (error.status === 403) {
+    return error.message === 'Sign-in required'
+  }
+  if (error.status === 404) {
+    return error.code === 'PGRST202' || error.code === 'PGRST205'
+  }
+  return false
+}
+
+export function createDataApiClient(options: DataApiClientOptions = {}): DataApiClient {
+  const idleMs = options.idleMs ?? 4 * 60 * 1000
+  const warmUpBackoffMs = options.warmUpBackoffMs ?? [200, 400, 800, 1600, 3200]
+  const retryBackoffMs = options.retryBackoffMs ?? [300, 800, 1500]
+  const sleep = options.sleep ?? ((ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms)))
+  const now = options.now ?? Date.now
+  let lastSuccessAt: number | null = null
+  let warmUp: Promise<void> | null = null
+
   async function send<T>(operation: () => PromiseLike<DataApiResponse>): Promise<T> {
     const response = await operation()
     if (response.error) {
       const details = getErrorDetails(response.error, response.status)
       throw new DataApiError(response.status, details.code, details.message, response.error)
     }
+    lastSuccessAt = now()
     return response.data as T
   }
 
@@ -115,9 +145,48 @@ export function createDataApiClient(): DataApiClient {
     return send<T>(() => query)
   }
 
+  async function runWarmUp(): Promise<void> {
+    for (let attempt = 0; ; attempt += 1) {
+      try {
+        await execute<string>('GET', '/rpc/current_user_id')
+        return
+      } catch (error) {
+        if (!isColdStartError(error) || attempt >= warmUpBackoffMs.length) {
+          throw error
+        }
+        await sleep(warmUpBackoffMs[attempt])
+      }
+    }
+  }
+
+  async function ready(): Promise<void> {
+    if (lastSuccessAt !== null && now() - lastSuccessAt < idleMs) {
+      return
+    }
+
+    if (!warmUp) {
+      warmUp = runWarmUp().finally(() => {
+        warmUp = null
+      })
+    }
+
+    await warmUp
+  }
+
   async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
     try {
-      return await execute<T>(method, path, body)
+      await ready()
+
+      for (let attempt = 0; ; attempt += 1) {
+        try {
+          return await execute<T>(method, path, body)
+        } catch (error) {
+          if (!isColdStartError(error) || attempt >= retryBackoffMs.length) {
+            throw error
+          }
+          await sleep(retryBackoffMs[attempt])
+        }
+      }
     } catch (error) {
       let userId: string | null = null
       let sessionId: string | null = null

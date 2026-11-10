@@ -23,13 +23,24 @@ export const useSimulationLogic = (
   /**
    * Navigate to next step or complete simulation
    */
-  const handleNext = () => {
-    if (currentStep < totalSteps - 1) {
-      navigate(`/simulation/new/${currentStep + 1}`)
-    } else {
-      // Save simulation and go to dashboard
-      simulation.completeSimulation()
-      navigate('/dashboard')
+  const handleNext = async () => {
+
+    try {
+      if (currentStep === 0) {
+        await simulation.createSimulation()
+      } else {
+        await simulation.updateSimulation()
+      }
+
+      if (currentStep < totalSteps - 1) {
+        navigate(`/simulation/new/${currentStep + 1}`)
+      } else {
+        simulation.completeSimulation()
+        navigate('/dashboard')
+      }
+    } catch (error) {
+      const saveError = error instanceof Error ? error.message : 'Failed to save the simulation. Please try again.'
+      alert(saveError)
     }
   }
 

@@ -14,8 +14,8 @@ import type {
 } from '@/types/simulation.types'
 
 interface SimulationContextType {
-  currentSimulation: {
-    id: string
+  previousSnapshot: {
+    id?: string
     currentVersion?: number
     simName?: string
     simulation_params?: SimulationParamsDraftInput
