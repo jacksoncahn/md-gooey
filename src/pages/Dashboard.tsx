@@ -16,7 +16,7 @@ export default function Dashboard() {
       setSimulations(fetched)
     }
     fetchSimulations()
-  })
+  }, [])
 
   return (
     <main className="min-h-dvh flex flex-col py-4">
