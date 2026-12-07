@@ -37,6 +37,7 @@ export type SimulationSettingsRow = {
   verification_temperature: boolean | null;
   verification_pressure: boolean | null;
   verification_system_volume: boolean | null;
+  verification_density: boolean | null;
   enable_max_ions_warning: boolean | null;
   max_ion_warnings: number | null;
   enable_max_minimization_warning: boolean | null;
@@ -45,6 +46,25 @@ export type SimulationSettingsRow = {
   max_equilibration_warnings: number | null;
   enable_run_simulation_warning: boolean | null;
   max_run_simulation_warnings: number | null;
+  temperature_k: number | null;
+  pressure_bar: number | null;
+  nvt_length_ps: number | null;
+  npt_length_ps: number | null;
+  production_length_ns: number | null;
+  frame_interval_ps: number | null;
+  time_step_fs: number | null;
+  bond_constraints: string | null;
+  minimization_algorithm: string | null;
+  minimization_force_tolerance: number | null;
+  minimization_max_steps: number | null;
+  thermostat: string | null;
+  thermostat_tau_ps: number | null;
+  barostat: string | null;
+  barostat_tau_ps: number | null;
+  compressibility: number | null;
+  restrain_protein: boolean | null;
+  energy_interval_ps: number | null;
+  cutoff_nm: number | null;
   is_complete: boolean;
 };
 
@@ -76,7 +96,8 @@ export function rowToSettings(row: SimulationSettingsRow): SimulationParamsDraft
   const hasVerification =
     row.verification_temperature !== null ||
     row.verification_pressure !== null ||
-    row.verification_system_volume !== null;
+    row.verification_system_volume !== null ||
+    row.verification_density !== null;
 
   return {
     gromacsVersion: row.gromacs_version as SimulationParamsDraftInput["gromacsVersion"],
@@ -113,6 +134,7 @@ export function rowToSettings(row: SimulationSettingsRow): SimulationParamsDraft
           temperature: row.verification_temperature ?? false,
           pressure: row.verification_pressure ?? false,
           system_volume: row.verification_system_volume ?? false,
+          density: row.verification_density ?? false,
         }
       : null,
     enableMaxIonsWarning: row.enable_max_ions_warning,
@@ -123,6 +145,26 @@ export function rowToSettings(row: SimulationSettingsRow): SimulationParamsDraft
     maxEquilibrationWarnings: row.max_equilibration_warnings,
     enableRunSimulationWarning: row.enable_run_simulation_warning,
     maxRunSimulationWarnings: row.max_run_simulation_warnings,
+    temperatureK: row.temperature_k,
+    pressureBar: row.pressure_bar,
+    nvtLengthPs: row.nvt_length_ps,
+    nptLengthPs: row.npt_length_ps,
+    productionLengthNs: row.production_length_ns,
+    frameIntervalPs: row.frame_interval_ps,
+    timeStepFs: row.time_step_fs,
+    bondConstraints: row.bond_constraints as SimulationParamsDraftInput["bondConstraints"],
+    minimizationAlgorithm:
+      row.minimization_algorithm as SimulationParamsDraftInput["minimizationAlgorithm"],
+    minimizationForceTolerance: row.minimization_force_tolerance,
+    minimizationMaxSteps: row.minimization_max_steps,
+    thermostat: row.thermostat as SimulationParamsDraftInput["thermostat"],
+    thermostatTauPs: row.thermostat_tau_ps,
+    barostat: row.barostat as SimulationParamsDraftInput["barostat"],
+    barostatTauPs: row.barostat_tau_ps,
+    compressibility: row.compressibility,
+    restrainProtein: row.restrain_protein,
+    energyIntervalPs: row.energy_interval_ps,
+    cutoffNm: row.cutoff_nm,
   };
 }
 

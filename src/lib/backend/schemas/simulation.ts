@@ -57,6 +57,14 @@ export const equilibrationOptionsSchema = z.enum([
   "both",
 ]);
 
+export const bondConstraintsSchema = z.enum(["h-bonds", "all-bonds", "none"]);
+
+export const minimizationAlgorithmSchema = z.enum(["steep", "cg"]);
+
+export const thermostatSchema = z.enum(["V-rescale", "nose-hoover"]);
+
+export const barostatSchema = z.enum(["C-rescale", "Parrinello-Rahman"]);
+
 const forceFieldWaterModelMap: Record<
   z.infer<typeof forceFieldSchema>,
   readonly z.infer<typeof waterModelSchema>[]
@@ -130,6 +138,82 @@ const proteinMetadataSchema = z
   })
   .strict();
 
+// Run settings the .mdp generator reads (migration 006). Defaults and ranges
+// are proof-of-concept assumptions from the 2018 GROMACS lysozyme tutorial,
+// to be reviewed with Dr. Alavi. Keep them in sync with the column DEFAULTs
+// and CHECK constraints in migrations/006_mdp_settings.sql.
+export const mdpDefaults = {
+  temperatureK: 300,
+  pressureBar: 1,
+  nvtLengthPs: 100,
+  nptLengthPs: 100,
+  productionLengthNs: 1,
+  frameIntervalPs: 10,
+  timeStepFs: 2,
+  bondConstraints: "h-bonds",
+  minimizationAlgorithm: "steep",
+  minimizationForceTolerance: 1000,
+  minimizationMaxSteps: 50000,
+  thermostat: "V-rescale",
+  thermostatTauPs: 0.1,
+  barostat: "C-rescale",
+  barostatTauPs: 2,
+  compressibility: 4.5e-5,
+  restrainProtein: true,
+  energyIntervalPs: 10,
+} as const;
+
+// Production runs on shared hardware are capped at this many MD steps.
+export const MAX_PRODUCTION_STEPS = 50_000_000;
+
+const mdpFields = {
+  temperatureK: z.number().min(200).max(500),
+  pressureBar: z.number().positive().max(1000),
+  nvtLengthPs: z.number().positive().max(10000),
+  nptLengthPs: z.number().positive().max(10000),
+  productionLengthNs: z.number().positive().max(100),
+  frameIntervalPs: z.number().min(1).max(1000),
+  timeStepFs: z.number().min(0.5).max(2),
+  bondConstraints: bondConstraintsSchema,
+  minimizationAlgorithm: minimizationAlgorithmSchema,
+  minimizationForceTolerance: z.number().min(1).max(100000),
+  minimizationMaxSteps: z.number().int().min(1).max(1000000),
+  thermostat: thermostatSchema,
+  thermostatTauPs: z.number().min(0.01).max(10),
+  barostat: barostatSchema,
+  barostatTauPs: z.number().min(0.1).max(20),
+  compressibility: z.number().positive().max(1e-3),
+  restrainProtein: z.boolean(),
+  energyIntervalPs: z.number().min(1).max(1000),
+  // Optional override; null or missing means the force field's own cutoff.
+  cutoffNm: z.number().min(0.8).max(1.6),
+};
+
+// For a complete configuration, a missing run setting takes its default,
+// matching the database, which fills in the column DEFAULT when a simulation
+// is created without it. cutoffNm stays optional.
+const mdpCompleteFields = {
+  temperatureK: mdpFields.temperatureK.default(mdpDefaults.temperatureK),
+  pressureBar: mdpFields.pressureBar.default(mdpDefaults.pressureBar),
+  nvtLengthPs: mdpFields.nvtLengthPs.default(mdpDefaults.nvtLengthPs),
+  nptLengthPs: mdpFields.nptLengthPs.default(mdpDefaults.nptLengthPs),
+  productionLengthNs: mdpFields.productionLengthNs.default(mdpDefaults.productionLengthNs),
+  frameIntervalPs: mdpFields.frameIntervalPs.default(mdpDefaults.frameIntervalPs),
+  timeStepFs: mdpFields.timeStepFs.default(mdpDefaults.timeStepFs),
+  bondConstraints: mdpFields.bondConstraints.default(mdpDefaults.bondConstraints),
+  minimizationAlgorithm: mdpFields.minimizationAlgorithm.default(mdpDefaults.minimizationAlgorithm),
+  minimizationForceTolerance: mdpFields.minimizationForceTolerance.default(mdpDefaults.minimizationForceTolerance),
+  minimizationMaxSteps: mdpFields.minimizationMaxSteps.default(mdpDefaults.minimizationMaxSteps),
+  thermostat: mdpFields.thermostat.default(mdpDefaults.thermostat),
+  thermostatTauPs: mdpFields.thermostatTauPs.default(mdpDefaults.thermostatTauPs),
+  barostat: mdpFields.barostat.default(mdpDefaults.barostat),
+  barostatTauPs: mdpFields.barostatTauPs.default(mdpDefaults.barostatTauPs),
+  compressibility: mdpFields.compressibility.default(mdpDefaults.compressibility),
+  restrainProtein: mdpFields.restrainProtein.default(mdpDefaults.restrainProtein),
+  energyIntervalPs: mdpFields.energyIntervalPs.default(mdpDefaults.energyIntervalPs),
+  cutoffNm: mdpFields.cutoffNm.nullable().optional(),
+};
+
 const simulationParamsFields = {
   gromacsVersion: gromacsVersionSchema,
   proteinId: proteinIdSchema,
@@ -151,6 +235,9 @@ const simulationParamsFields = {
       temperature: z.boolean(),
       pressure: z.boolean(),
       system_volume: z.boolean(),
+      // Optional so callers that predate the density check still validate;
+      // the database stores a missing value as false.
+      density: z.boolean().optional(),
     })
     .strict(),
   enableMaxIonsWarning: z.boolean(),
@@ -161,6 +248,7 @@ const simulationParamsFields = {
   maxEquilibrationWarnings: z.number().int().nullable(),
   enableRunSimulationWarning: z.boolean(),
   maxRunSimulationWarnings: z.number().int().nullable(),
+  ...mdpFields,
 };
 
 // Draft fields may be omitted or null; present values follow the same rules.
@@ -193,17 +281,45 @@ function checkWaterModel(
   }
 }
 
+// Matches the database's production steps check. Only checked when both
+// values are present.
+function checkRunLimits(
+  params: { productionLengthNs?: number | null; timeStepFs?: number | null },
+  context: z.RefinementCtx,
+) {
+  if (
+    typeof params.productionLengthNs === "number" &&
+    typeof params.timeStepFs === "number" &&
+    (params.productionLengthNs * 1_000_000) / params.timeStepFs > MAX_PRODUCTION_STEPS
+  ) {
+    context.addIssue({
+      code: "custom",
+      path: ["productionLengthNs"],
+      message: `Production is limited to ${MAX_PRODUCTION_STEPS.toLocaleString("en-US")} steps; shorten it or use a longer time step`,
+    });
+  }
+}
+
+type CheckedSettings = Parameters<typeof checkWaterModel>[0] &
+  Parameters<typeof checkRunLimits>[0];
+
+function checkSettings(params: CheckedSettings, context: z.RefinementCtx) {
+  checkWaterModel(params, context);
+  checkRunLimits(params, context);
+}
+
 // Every required setting is filled in; matches is_complete in the database.
+// Missing run settings take their defaults (see mdpCompleteFields).
 export const simulationParamsSchema = z
-  .object(simulationParamsFields)
+  .object({ ...simulationParamsFields, ...mdpCompleteFields })
   .strict()
-  .superRefine(checkWaterModel);
+  .superRefine(checkSettings);
 
 // A saved draft: any subset of settings.
 export const simulationParamsDraftSchema = z
   .object(draftShape(simulationParamsFields))
   .strict()
-  .superRefine(checkWaterModel);
+  .superRefine(checkSettings);
 
 // Body for api.create_simulation, sent as { sim_name, settings }.
 export const createSimulationSchema = z
@@ -220,7 +336,7 @@ export const simulationChangesSchema = z
     ...draftShape(simulationParamsFields),
   })
   .strict()
-  .superRefine(checkWaterModel)
+  .superRefine(checkSettings)
   .refine((changes) => Object.keys(changes).length > 0, {
     message: "At least one change must be supplied",
   });
