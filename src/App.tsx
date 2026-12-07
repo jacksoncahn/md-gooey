@@ -1,5 +1,5 @@
 import './App.css'
-import { Outlet } from 'react-router'
+import { Outlet, useMatches } from 'react-router'
 import { client} from "@/services/auth"
 import { useState, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
@@ -9,6 +9,7 @@ import { useAuthStore, signUp, signIn } from '@/services/auth'
 
 export default function App() {
   const { user, session, setUser, setSession } = useAuthStore()
+  const isNotFound = useMatches().some(match => match.params['*'] !== undefined)
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isSignUp, setIsSignUp] = useState(true);
@@ -47,6 +48,8 @@ export default function App() {
         setUser(sessionResult.data.user);
     }
   };
+
+  if (isNotFound) return <Outlet />
 
   if (loading) return <div>Loading…</div>;
 

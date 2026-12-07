@@ -12,9 +12,10 @@ import StepSeven from './steps/StepSeven'
 import StepEight from './steps/StepEight'
 import StepNine from './steps/StepNine'
 import StepTen from './steps/StepTen'
+import StepEleven from './steps/StepEleven'
 
 /**
- * Array of step components mapped by step number (0-10)
+ * Array of step components mapped by step number (0-11)
  */
 const STEP_COMPONENTS = [
   StepZero,
@@ -27,11 +28,12 @@ const STEP_COMPONENTS = [
   StepSeven,
   StepEight,
   StepNine,
-  StepTen
+  StepTen,
+  StepEleven
 ]
 
 /**
- * SimulationStep: Main router component for the 9-step simulation wizard
+ * SimulationStep: Main router component for the simulation wizard
  * Routes to the appropriate step component based on the URL parameter
  * Note: Navigation buttons are handled in CreateSimulation parent component
  */

@@ -18,13 +18,20 @@ export const useSimulationLogic = (
    * Validates the current step has all required fields filled
    */
   const isCurrentStepValid = (): boolean => {
-    return validateStep(currentStep, simulation.simName, simulation.simulationParams)
+    return validateStep(
+      currentStep,
+      simulation.simName,
+      simulation.simulationParams
+    )
   }
 
   /**
    * Navigate to next step or complete simulation
    */
   const handleNext = async () => {
+    if (!isCurrentStepValid()) {
+      return
+    }
 
     try {
       if (currentStep === 0 && !simulation.previousSnapshot.id) {

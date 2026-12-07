@@ -308,6 +308,11 @@ function checkSettings(params: CheckedSettings, context: z.RefinementCtx) {
   checkRunLimits(params, context);
 }
 
+export const mdpSettingsSchema = z
+  .object(mdpCompleteFields)
+  .strict()
+  .superRefine(checkRunLimits);
+
 // Every required setting is filled in; matches is_complete in the database.
 // Missing run settings take their defaults (see mdpCompleteFields).
 export const simulationParamsSchema = z

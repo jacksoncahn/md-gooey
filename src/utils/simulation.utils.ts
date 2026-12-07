@@ -1,4 +1,4 @@
-import type { SimulationParamsDraftInput } from '@/lib/backend/schemas/simulation'
+import { mdpSettingsSchema, type SimulationParamsDraftInput } from '@/lib/backend/schemas/simulation'
 import type { ProteinMetadata, Simulation } from '@/types/simulation.types'
 
 let simulationsInMemory: Simulation[] = []
@@ -59,10 +59,52 @@ const validators: Record<number, (params: SimulationParamsDraftInput) => boolean
       ? params?.maxEquilibrationWarnings != null
       : true),
   8: () => true,
-  9: params =>
+  9: params => {
+    return [
+      params.temperatureK,
+      params.pressureBar,
+      params.nvtLengthPs,
+      params.nptLengthPs,
+      params.productionLengthNs,
+      params.frameIntervalPs,
+      params.timeStepFs,
+      params.bondConstraints,
+      params.minimizationAlgorithm,
+      params.minimizationForceTolerance,
+      params.minimizationMaxSteps,
+      params.thermostat,
+      params.thermostatTauPs,
+      params.barostat,
+      params.barostatTauPs,
+      params.compressibility,
+      params.restrainProtein,
+      params.energyIntervalPs
+    ].every(value => value != null) && mdpSettingsSchema.safeParse({
+      temperatureK: params.temperatureK,
+      pressureBar: params.pressureBar,
+      nvtLengthPs: params.nvtLengthPs,
+      nptLengthPs: params.nptLengthPs,
+      productionLengthNs: params.productionLengthNs,
+      frameIntervalPs: params.frameIntervalPs,
+      timeStepFs: params.timeStepFs,
+      bondConstraints: params.bondConstraints,
+      minimizationAlgorithm: params.minimizationAlgorithm,
+      minimizationForceTolerance: params.minimizationForceTolerance,
+      minimizationMaxSteps: params.minimizationMaxSteps,
+      thermostat: params.thermostat,
+      thermostatTauPs: params.thermostatTauPs,
+      barostat: params.barostat,
+      barostatTauPs: params.barostatTauPs,
+      compressibility: params.compressibility,
+      restrainProtein: params.restrainProtein,
+      energyIntervalPs: params.energyIntervalPs,
+      cutoffNm: params.cutoffNm
+    }).success
+  },
+  10: params =>
     params?.enableRunSimulationWarning ? params.maxRunSimulationWarnings != null : true,
   0: () => true,
-  10: () => true
+  11: () => true
 }
 
 /**

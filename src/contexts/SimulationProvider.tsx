@@ -1,6 +1,6 @@
-import { type ReactNode, useState } from 'react'
+import { type ReactNode, useCallback, useState } from 'react'
 import { SimulationContext } from '@/contexts/SimulationContext'
-import type { SimulationParamsDraftInput } from '@/lib/backend/schemas/simulation'
+import { mdpDefaults, type SimulationParamsDraftInput } from '@/lib/backend/schemas/simulation'
 import {
   createSimulation as createSimulationRequest,
   getSimulation as getSimulationRequest,
@@ -19,6 +19,28 @@ import type {
 } from '@/types/simulation.types'
 import { useParams } from 'react-router'
 import { useEffect } from 'react'
+
+const withMdpDefaults = (settings: SimulationParamsDraftInput): SimulationParamsDraftInput => ({
+  ...settings,
+  temperatureK: settings.temperatureK ?? mdpDefaults.temperatureK,
+  pressureBar: settings.pressureBar ?? mdpDefaults.pressureBar,
+  nvtLengthPs: settings.nvtLengthPs ?? mdpDefaults.nvtLengthPs,
+  nptLengthPs: settings.nptLengthPs ?? mdpDefaults.nptLengthPs,
+  productionLengthNs: settings.productionLengthNs ?? mdpDefaults.productionLengthNs,
+  frameIntervalPs: settings.frameIntervalPs ?? mdpDefaults.frameIntervalPs,
+  timeStepFs: settings.timeStepFs ?? mdpDefaults.timeStepFs,
+  bondConstraints: settings.bondConstraints ?? mdpDefaults.bondConstraints,
+  minimizationAlgorithm: settings.minimizationAlgorithm ?? mdpDefaults.minimizationAlgorithm,
+  minimizationForceTolerance: settings.minimizationForceTolerance ?? mdpDefaults.minimizationForceTolerance,
+  minimizationMaxSteps: settings.minimizationMaxSteps ?? mdpDefaults.minimizationMaxSteps,
+  thermostat: settings.thermostat ?? mdpDefaults.thermostat,
+  thermostatTauPs: settings.thermostatTauPs ?? mdpDefaults.thermostatTauPs,
+  barostat: settings.barostat ?? mdpDefaults.barostat,
+  barostatTauPs: settings.barostatTauPs ?? mdpDefaults.barostatTauPs,
+  compressibility: settings.compressibility ?? mdpDefaults.compressibility,
+  restrainProtein: settings.restrainProtein ?? mdpDefaults.restrainProtein,
+  energyIntervalPs: settings.energyIntervalPs ?? mdpDefaults.energyIntervalPs
+})
 
 export const SimulationProvider = ({ children }: { children: ReactNode }) => {
   
@@ -51,7 +73,7 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
           simulation_params: result.simulation_params
         })
 
-        setSimulationParams(result.simulation_params)
+        setSimulationParams(withMdpDefaults(result.simulation_params))
         setSimName(result.simName)
       } catch (error) {
         console.log('error fetching simulation from id in route params: ', error)
@@ -125,7 +147,7 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
     if (simulation) {
       setPreviousSnapshot(simulation)
       setSimName(simulation.simName)
-      setSimulationParams(simulation.simulation_params)
+      setSimulationParams(withMdpDefaults(simulation.simulation_params))
     }
     return simulation
   }
@@ -136,6 +158,10 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
   ) => {
     setSimulationParams(previous => ({ ...previous, [key]: value }))
   }
+
+  const applyMdpDefaults = useCallback(() => {
+    setSimulationParams(previous => withMdpDefaults(previous))
+  }, [])
 
   const updateGromacsVersion = (version: string) =>
     updateSimulationParam('gromacsVersion', version as SimulationParamsDraftInput['gromacsVersion'])
@@ -173,6 +199,7 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
   const updateMaxRunSimulationWarnings = (maxWarnings: number | null) =>
     updateSimulationParam('maxRunSimulationWarnings', maxWarnings)
 
+  //TODO: add density to verification params
   const updateVerification = (field: 'temperature' | 'pressure' | 'system_volume', value: boolean) => {
     setSimulationParams(previous => ({
       ...previous,
@@ -205,6 +232,8 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
         previousSnapshot,
         simName,
         simulationParams,
+        updateSimulationParam,
+        applyMdpDefaults,
         createSimulation,
         updateSimulation,
         getSimulationById,

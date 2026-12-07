@@ -2,7 +2,7 @@
  * Constants for simulation steps configuration
  */
 
-export const TOTAL_STEPS = 11
+export const TOTAL_STEPS = 12
 
 export const STEP_CONFIG = {
   0: {
@@ -44,11 +44,15 @@ export const STEP_CONFIG = {
     description: 'Select which properties to validate after equilibration.'
   },
   9: {
+    title: 'MDP Settings',
+    description: 'Change thermodynamic conditions, run lengths, integration algorithms, and output intervals, from simulation defaults.'
+  },
+  10: {
     title: 'Run production MD',
     description:
       'Run the production MD simulation with default parameters. Advanced users can run their own version of this step. Remember to include the required .mdp file when running the generated commands.'
   },
-  10: {
+  11: {
     title: 'Complete Your Simulation',
     description: 'Review your simulation settings and download or copy the complete GROMACS bash script.'
   }
