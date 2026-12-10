@@ -57,7 +57,7 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
   }>({ id: simulationId })
 
   useEffect(() => {
-    async function fetchSimulation(id: string) {
+    async function fetchSimulation(id: string) : Promise<void>{
       try {
         console.log('calling fetchSimulation (inside SimulationProvider) for: ', id)
         const result = await getSimulationRequest(id)

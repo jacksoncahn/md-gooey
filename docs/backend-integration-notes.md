@@ -42,10 +42,10 @@ Saved simulations have UUID IDs. The functions return `SimulationRecord`:
 
   if (record.isComplete) {
     const settings = simulationParamsSchema.parse(record.simulation_params) // every required setting, no nulls
-    const script = generateCompleteBashScript({ ...record, simulation_params: settings }, false)
+    const script = generateBashScript({ ...record, simulation_params: settings }, false)
   }
   ```
-  `generateCompleteBashScript` still takes the old `Simulation` type, so this needs the `id: string` and `amber03` type changes above. The backend never stores scripts.
+  `generateBashScript` still takes the old `Simulation` type, so this needs the `id: string` and `amber03` type changes above. The backend never stores scripts.
 
 ## Using the functions
 

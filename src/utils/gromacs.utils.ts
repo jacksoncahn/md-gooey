@@ -65,7 +65,7 @@ export function generateStepCommand(
   step: number,
   params?: SimulationParamsDraftInput | null,
   inBashScript: boolean = false
-): string {
+): string | null {
   const { gromacsVersion, proteinId, forceField, waterModel, boxType, boxDistance, positiveIon, negativeIon } =
     resolveDisplayParams(params)
   const cleanProtein = params?.cleanProtein
@@ -149,7 +149,8 @@ export function generateStepCommand(
     9: `${gromacsVersion} grompp -f md.mdp -c ${proteinId}_${equilibration === 'none' ? 'em' : equilibration === 'nvt' ? 'nvt' : 'npt'}.gro -t ${proteinId}_${equilibration === 'none' ? 'em' : equilibration === 'nvt' ? 'nvt' : 'npt'}.cpt -p topol.top -o ${proteinId}_md.tpr${enableRunSimulationWarning ? ` -maxwarn ${maxRunSimulationWarnings}` : ''}\n${gromacsVersion} mdrun -deffnm ${proteinId}_md${nbFlag}`
   }
 
-  return commands[step] || ''
+
+  return commands[step] || null
 }
 
 /**
@@ -162,7 +163,7 @@ export function generateStepCommand(
  */
 
 //unused
-// export function generateCompleteBashScript(
+// export function generateBashScript(
 //   simulation: Simulation | Partial<Simulation> | null | undefined,
 //   useISODate: boolean = true
 // ): string {
@@ -178,17 +179,44 @@ export function generateStepCommand(
 //       : new Date().toLocaleString()
 
 //   const params = simulationParamsDraftSchema.parse(simulation.simulation_params)
-//   return buildCompleteBashScript(simName, params, dateString)
+//   return buildBashScript(simName, params, dateString)
 // }
 
-export function generateCompleteBashScriptFromSettings(
+function stepProgress(params: SimulationParamsDraftInput): number {
+  const isFilled = (value: unknown): boolean => {
+    if (value === undefined || value === null) return false
+    if (typeof value === 'string') return value.trim().length > 0
+    if (Array.isArray(value)) return value.length > 0
+    if (typeof value === 'object') return Object.keys(value).length > 0
+    return true
+  }
+
+  const steps: Array<Array<keyof SimulationParamsDraftInput>> = [
+    ['proteinId'],
+    ['gromacsVersion', 'forceField', 'waterModel'],
+    ['boxType', 'boxDistance'],
+    ['positiveIon', 'negativeIon', 'solventGroup'],
+    ['equilibrationOptions'],
+    ['verificationParams']
+  ]
+
+  let completedSteps = 0
+  for (const fields of steps) {
+    if (fields.some((field) => !isFilled(params[field]))) return completedSteps
+    completedSteps++
+  }
+
+  return completedSteps
+}
+
+export function generateBashScriptFromSettings(
   simName: string,
   params: SimulationParamsDraftInput
 ): string {
-  return buildCompleteBashScript(simName || 'Unknown Simulation', params, new Date().toISOString())
+  return buildBashScript(simName || 'Unknown Simulation', params, new Date().toISOString())
 }
 
-function buildCompleteBashScript(
+function buildBashScript(
   simName: string,
   params: SimulationParamsDraftInput,
   dateString: string
@@ -205,6 +233,57 @@ function buildCompleteBashScript(
     solventGroup
   } = resolveDisplayParams(params)
   const ionConcentration = params?.ionConcentration
+
+  const progress = stepProgress(params)
+
+  let productionStep
+
+  if (progress >= 6) {
+    productionStep = `# ===== STEP 8: Production MD =====\necho "Step 8: Running production MD..."\n${generateStepCommand(9, params, true) ?? ''}\necho "Simulation complete!"`
+  } else if (progress >= 5) {
+    productionStep = `# ===== STEP 7: Production MD =====\necho "Step 7: Running production MD..."\n${generateStepCommand(9, params, true) ?? ''}\necho "Simulation complete!"`
+  } else {
+    productionStep = ''
+  }
+
+  const steps = [
+    progress >= 1
+      ? `# ===== STEP 1: Download Protein Structure =====
+echo "Step 1: Downloading protein structure..."
+${generateStepCommand(2, params, true) ?? ''}`
+      : '',
+    progress >= 2
+      ? `# ===== STEP 2: Create Topology =====
+echo "Step 2: Creating topology..."
+${generateStepCommand(3, params, true) ?? ''}`
+      : '',
+    progress >= 3
+      ? `# ===== STEP 3: Define Box and Solvate =====
+echo "Step 3: Defining box and solvating..."
+${generateStepCommand(4, params, true) ?? ''}`
+      : '',
+    progress >= 4
+      ? `# ===== STEP 4: Add Ions =====
+echo "Step 4: Adding ions..."
+${generateStepCommand(5, params, true) ?? ''}`
+      : '',
+    progress >= 4
+      ? `# ===== STEP 5: Energy Minimization =====
+echo "Step 5: Running energy minimization..."
+${generateStepCommand(6, params, true) ?? ''}`
+      : '',
+    progress >= 5
+      ? `# ===== STEP 6: Equilibration =====
+echo "Step 6: Running requested equilibration..."
+${generateStepCommand(7, params, true) ?? ''}`
+      : '',
+    progress >= 6 && Object.values(params.verificationParams ?? {}).some(Boolean)
+      ? `# ===== STEP 7: Validation =====
+echo "Step 7: Running validation..."
+${generateStepCommand(8, params, true) ?? ''}`
+      : '',
+    productionStep
+  ].filter(Boolean).join('\n\n')
 
   return `#!/bin/bash
 # GROMACS Molecular Dynamics Simulation Script
@@ -225,38 +304,7 @@ function buildCompleteBashScript(
 
 echo "Starting GROMACS simulation: ${simName}"
 
-# ===== STEP 1: Download Protein Structure =====
-echo "Step 1: Downloading protein structure..."
-${generateStepCommand(2, params, true)}
+${steps}
 
-# ===== STEP 2: Create Topology =====
-echo "Step 2: Creating topology..."
-${generateStepCommand(3, params, true)}
-
-# ===== STEP 3: Define Box and Solvate =====
-echo "Step 3: Defining box and solvating..."
-${generateStepCommand(4, params, true)}
-
-# ===== STEP 4: Add Ions =====
-echo "Step 4: Adding ions..."
-${generateStepCommand(5, params, true)}
-
-# ===== STEP 5: Energy Minimization =====
-echo "Step 5: Running energy minimization..."
-${generateStepCommand(6, params, true)}
-
-# ===== STEP 6: Equilibration =====
-echo "Step 6: Running requested equilibration..."
-${generateStepCommand(7, params, true)}
-
-# ===== STEP 7: Validation =====
-echo "Step 7: Running validation..."
-${generateStepCommand(8, params, true)}
-
-# ===== STEP 8: Production MD =====
-echo "Step 8: Running production MD..."
-${generateStepCommand(9, params, true)}
-
-echo "Simulation complete!"
 `
 }

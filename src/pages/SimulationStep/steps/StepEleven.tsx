@@ -2,7 +2,7 @@ import { Button } from '@/components/ui/button'
 import { Copy, Download } from 'lucide-react'
 import { useSimulation } from '@/hooks/useSimulation'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
-import { generateCompleteBashScriptFromSettings } from '@/utils/gromacs.utils'
+import { generateBashScriptFromSettings } from '@/utils/gromacs.utils'
 import { downloadTextFile } from '@/utils/download.utils'
 import { STEP_CONFIG } from '@/constants/simulation.constants'
 
@@ -20,7 +20,7 @@ export default function StepEleven() {
    * Copy the bash script to clipboard
    */
   const handleCopyBashScript = async () => {
-    const script = generateCompleteBashScriptFromSettings(simulation.simName, simulation.simulationParams)
+    const script = generateBashScriptFromSettings(simulation.simName, simulation.simulationParams)
     await copy(script)
   }
 
@@ -28,7 +28,7 @@ export default function StepEleven() {
    * Download the bash script as a .sh file
    */
   const handleDownloadBashScript = () => {
-    const script = generateCompleteBashScriptFromSettings(simulation.simName, simulation.simulationParams)
+    const script = generateBashScriptFromSettings(simulation.simName, simulation.simulationParams)
     const simName = simulation.simName || 'simulation'
     const filename = `${simName.replace(/\s+/g, '_')}_gromacs.sh`
     downloadTextFile(script, filename)
@@ -46,7 +46,7 @@ export default function StepEleven() {
           {/* Bash Script Preview */}
           <pre className="bg-card p-4 rounded-lg max-w-full w-full whitespace-pre-wrap wrap-break-word max-h-72 overflow-y-auto text-left">
             <code className="text-xs">
-              {generateCompleteBashScriptFromSettings(simulation.simName, simulation.simulationParams)}
+              {generateBashScriptFromSettings(simulation.simName, simulation.simulationParams)}
             </code>
           </pre>
 

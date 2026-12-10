@@ -80,7 +80,7 @@ This group converted the wizard from browser storage to separate name and settin
   - `src/pages/SimulationStep/steps/StepNine.tsx`: Read run warning settings from `simulationParams`.
   - `src/pages/SimulationStep/steps/StepTen.tsx`: Built copy, download, and preview output from `simName` and `simulationParams`.
   - `src/types/simulation.types.ts`: Added the `amber03` force field and its compatible water-model list.
-  - `src/utils/gromacs.utils.ts`: Updated step commands and added `generateCompleteBashScriptFromSettings`.
+  - `src/utils/gromacs.utils.ts`: Updated step commands and added `generateBashScriptFromSettings`.
   - `src/utils/simulation.utils.ts`: Replaced browser storage with in-memory simulation state and changed validation to separate name and settings.
 
 ### 8024560 — Added saved simulations to the dashboard

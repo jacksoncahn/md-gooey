@@ -6,7 +6,7 @@ import { useParams, useNavigate } from 'react-router'
 import { useEffect, useMemo, useState } from 'react'
 import { getSimulation } from '@/lib/backend/api'
 import type { SimulationRecord } from '@/lib/backend/client/mapping'
-import { generateCompleteBashScriptFromSettings } from '@/utils/gromacs.utils'
+import { generateBashScriptFromSettings } from '@/utils/gromacs.utils'
 import { downloadTextFile } from '@/utils/download.utils'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
 import { AppFooter } from '@/components/shared/app-footer'
@@ -32,7 +32,7 @@ export default function SimulationDetail() {
   const script = useMemo(
     () =>
       simulation
-        ? generateCompleteBashScriptFromSettings(simulation.simName, simulation.simulation_params)
+        ? generateBashScriptFromSettings(simulation.simName, simulation.simulation_params)
         : '',
     [simulation]
   )
