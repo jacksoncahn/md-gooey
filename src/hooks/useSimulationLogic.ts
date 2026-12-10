@@ -35,12 +35,18 @@ export const useSimulationLogic = (
 
     try {
       if (currentStep === 0 && !simulation.previousSnapshot.id) {
-        await simulation.createSimulation()
+        const result = await simulation.createSimulation()
+
+        if (/^\/simulation\/new(?:\/|$)/.test(pathname)) {
+          navigate(`/simulation/edit/${result.id}/${currentStep + 1}`, { replace: true })
+          return
+        }
       } else {
         await simulation.updateSimulation()
       }
 
       if (currentStep < totalSteps - 1) {
+        
         navigate(`${pathname.replace(/\/[^/]+$/, '')}/${currentStep + 1}`)
       } else {
         simulation.completeSimulation()
