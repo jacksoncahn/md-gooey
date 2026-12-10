@@ -20,27 +20,6 @@ import type {
 import { useParams } from 'react-router'
 import { useEffect } from 'react'
 
-const withMdpDefaults = (settings: SimulationParamsDraftInput): SimulationParamsDraftInput => ({
-  ...settings,
-  temperatureK: settings.temperatureK ?? mdpDefaults.temperatureK,
-  pressureBar: settings.pressureBar ?? mdpDefaults.pressureBar,
-  nvtLengthPs: settings.nvtLengthPs ?? mdpDefaults.nvtLengthPs,
-  nptLengthPs: settings.nptLengthPs ?? mdpDefaults.nptLengthPs,
-  productionLengthNs: settings.productionLengthNs ?? mdpDefaults.productionLengthNs,
-  frameIntervalPs: settings.frameIntervalPs ?? mdpDefaults.frameIntervalPs,
-  timeStepFs: settings.timeStepFs ?? mdpDefaults.timeStepFs,
-  bondConstraints: settings.bondConstraints ?? mdpDefaults.bondConstraints,
-  minimizationAlgorithm: settings.minimizationAlgorithm ?? mdpDefaults.minimizationAlgorithm,
-  minimizationForceTolerance: settings.minimizationForceTolerance ?? mdpDefaults.minimizationForceTolerance,
-  minimizationMaxSteps: settings.minimizationMaxSteps ?? mdpDefaults.minimizationMaxSteps,
-  thermostat: settings.thermostat ?? mdpDefaults.thermostat,
-  thermostatTauPs: settings.thermostatTauPs ?? mdpDefaults.thermostatTauPs,
-  barostat: settings.barostat ?? mdpDefaults.barostat,
-  barostatTauPs: settings.barostatTauPs ?? mdpDefaults.barostatTauPs,
-  compressibility: settings.compressibility ?? mdpDefaults.compressibility,
-  restrainProtein: settings.restrainProtein ?? mdpDefaults.restrainProtein,
-  energyIntervalPs: settings.energyIntervalPs ?? mdpDefaults.energyIntervalPs
-})
 
 export const SimulationProvider = ({ children }: { children: ReactNode }) => {
   
@@ -61,6 +40,7 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
       try {
         console.log('calling fetchSimulation (inside SimulationProvider) for: ', id)
         const result = await getSimulationRequest(id)
+        console.log("FETCHED SIMULATION (existing id): ", result)
         if (!result) {
           console.log('no simulation found for simulationId: ', id)
           return
@@ -73,7 +53,7 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
           simulation_params: result.simulation_params
         })
 
-        setSimulationParams(withMdpDefaults(result.simulation_params))
+        setSimulationParams(result.simulation_params)
         setSimName(result.simName)
       } catch (error) {
         console.log('error fetching simulation from id in route params: ', error)
@@ -147,7 +127,7 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
     if (simulation) {
       setPreviousSnapshot(simulation)
       setSimName(simulation.simName)
-      setSimulationParams(withMdpDefaults(simulation.simulation_params))
+      setSimulationParams(simulation.simulation_params)
     }
     return simulation
   }
@@ -158,10 +138,6 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
   ) => {
     setSimulationParams(previous => ({ ...previous, [key]: value }))
   }
-
-  const applyMdpDefaults = useCallback(() => {
-    setSimulationParams(previous => withMdpDefaults(previous))
-  }, [])
 
   const updateGromacsVersion = (version: string) =>
     updateSimulationParam('gromacsVersion', version as SimulationParamsDraftInput['gromacsVersion'])
@@ -233,7 +209,6 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
         simName,
         simulationParams,
         updateSimulationParam,
-        applyMdpDefaults,
         createSimulation,
         updateSimulation,
         getSimulationById,

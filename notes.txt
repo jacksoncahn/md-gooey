@@ -1,0 +1,101 @@
+DEFAULTS (applied in the database)
+temperature_k
+double precision
+true
+300
+false
+44
+pressure_bar
+double precision
+true
+1
+false
+45
+nvt_length_ps
+double precision
+true
+100
+false
+46
+npt_length_ps
+double precision
+true
+100
+false
+47
+production_length_ns
+double precision
+true
+1
+false
+48
+frame_interval_ps
+double precision
+true
+10
+false
+49
+time_step_fs
+double precision
+true
+2
+false
+50
+bond_constraints
+text
+true
+'h-bonds'::text
+false
+51
+minimization_algorithm
+text
+true
+'steep'::text
+false
+52
+minimization_force_tolerance
+double precision
+true
+1000
+false
+53
+minimization_max_steps
+integer
+true
+50000
+false
+54
+thermostat
+text
+true
+'V-rescale'::text
+false
+55
+thermostat_tau_ps
+double precision
+true
+0.1
+false
+56
+barostat
+text
+true
+'C-rescale'::text
+false
+57
+barostat_tau_ps
+double precision
+true
+2
+false
+58
+compressibility
+double precision
+true
+0.000045
+false
+59
+restrain_protein
+boolean
+true
+true

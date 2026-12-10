@@ -26,7 +26,6 @@ interface SimulationContextType {
     key: K,
     value: SimulationParamsDraftInput[K]
   ) => void
-  applyMdpDefaults: () => void
   createSimulation: () => Promise<SaveResult>
   updateSimulation: () => Promise<SaveResult | null>
   getSimulationById: (id: string) => Promise<SimulationRecord | null>

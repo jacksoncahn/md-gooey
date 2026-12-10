@@ -11,7 +11,7 @@ import {
   thermostatSchema
 } from '@/lib/backend/schemas/simulation'
 import { useSimulation } from '@/hooks/useSimulation'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 type MdpNumericField =
   | 'temperatureK'
@@ -33,10 +33,6 @@ export default function StepNine() {
   const simulation = useSimulation()
   const [showAdvancedSettings, setShowAdvancedSettings] = useState(false)
   const { title, description } = STEP_CONFIG[9]
-
-  useEffect(() => {
-    simulation.applyMdpDefaults()
-  }, [simulation.applyMdpDefaults])
 
   const inputValue = (value: number | null | undefined, defaultValue: number) =>
     value === undefined ? defaultValue : value ?? ''
