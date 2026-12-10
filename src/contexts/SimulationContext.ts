@@ -45,7 +45,7 @@ interface SimulationContextType {
   updateNeutralizeSystem: (neutralize: boolean) => void
   updateUseGpu: (useGpu: boolean) => void
   updateEquilibration: (equilibration: EquilibrationOptions) => void
-  updateVerification: (field: 'temperature' | 'pressure' | 'system_volume', value: boolean) => void
+  updateVerification: (field: 'temperature' | 'pressure' | 'system_volume' | 'density', value: boolean) => void
   updateEnableMaxIonsWarning: (enabled: boolean) => void
   updateIonMaxWarnings: (maxIonWarnings: number | null) => void
   updateEnableMaxMinimizationWarning: (enabled: boolean) => void

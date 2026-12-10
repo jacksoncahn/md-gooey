@@ -235,8 +235,6 @@ const simulationParamsFields = {
       temperature: z.boolean(),
       pressure: z.boolean(),
       system_volume: z.boolean(),
-      // Optional so callers that predate the density check still validate;
-      // the database stores a missing value as false.
       density: z.boolean().optional(),
     })
     .strict(),

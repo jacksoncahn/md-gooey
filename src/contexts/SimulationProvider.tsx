@@ -176,13 +176,14 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
     updateSimulationParam('maxRunSimulationWarnings', maxWarnings)
 
   //TODO: add density to verification params
-  const updateVerification = (field: 'temperature' | 'pressure' | 'system_volume', value: boolean) => {
+  const updateVerification = (field: 'temperature' | 'pressure' | 'system_volume' | 'density', value: boolean) => {
     setSimulationParams(previous => ({
       ...previous,
       verificationParams: {
         temperature: previous.verificationParams?.temperature ?? false,
         pressure: previous.verificationParams?.pressure ?? false,
         system_volume: previous.verificationParams?.system_volume ?? false,
+        density: previous.verificationParams?.density ?? false,
         [field]: value
       }
     }))

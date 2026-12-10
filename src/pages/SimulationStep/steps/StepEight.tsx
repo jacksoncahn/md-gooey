@@ -62,6 +62,19 @@ export default function StepEight() {
             System Volume
           </FieldLabel>
         </Field>
+
+        {/* Density Validation */}
+        <Field orientation="horizontal" className="w-fit mx-auto justify-center">
+          <Checkbox
+            id="verify-density"
+            name="verify-density"
+            checked={params?.verificationParams?.density || false}
+            onCheckedChange={checked => simulation.updateVerification('density', checked === true)}
+          />
+          <FieldLabel htmlFor="verify-density" className="flex-none! whitespace-nowrap">
+            Density
+          </FieldLabel>
+        </Field>
       </FieldGroup>
 
       {showCodeBlock && <CodeBlock code={generateStepCommand(8, simulation.simulationParams)} />}

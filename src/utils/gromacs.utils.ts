@@ -16,7 +16,7 @@ const ECHO_VALUES = {
   pressure: `Pressure\\n0\\n`,
   density: `Density\\n0\\n`,
   system_volume: `Volume\\n0\\n`,
-  solvent_SOL: `SOL\\n0\\n`
+  solvent_SOL: `SOL\\n0\\n` 
 } as const
 
 /**
@@ -65,7 +65,7 @@ export function generateStepCommand(
   step: number,
   params?: SimulationParamsDraftInput | null,
   inBashScript: boolean = false
-): string | null {
+): string {
   const { gromacsVersion, proteinId, forceField, waterModel, boxType, boxDistance, positiveIon, negativeIon } =
     resolveDisplayParams(params)
   const cleanProtein = params?.cleanProtein
@@ -119,6 +119,13 @@ export function generateStepCommand(
           ECHO_VALUES.system_volume,
           inBashScript
         )
+      : '',
+    verification?.density
+      ? withEcho(
+          `${gromacsVersion} energy -f ${proteinId}_${equilibration === 'none' ? 'em' : equilibration === 'nvt' ? 'nvt' : 'npt'}.edr -o ${proteinId}_density.xvg`,
+          ECHO_VALUES.density,
+          inBashScript
+        )
       : ''
   ]
     .filter(Boolean)
@@ -150,7 +157,7 @@ export function generateStepCommand(
   }
 
 
-  return commands[step] || null
+  return commands[step]
 }
 
 /**
@@ -239,9 +246,9 @@ function buildBashScript(
   let productionStep
 
   if (progress >= 6) {
-    productionStep = `# ===== STEP 8: Production MD =====\necho "Step 8: Running production MD..."\n${generateStepCommand(9, params, true) ?? ''}\necho "Simulation complete!"`
+    productionStep = `# ===== STEP 8: Production MD =====\necho "Step 8: Running production MD..."\n${generateStepCommand(9, params, true)}\necho "Simulation complete!"`
   } else if (progress >= 5) {
-    productionStep = `# ===== STEP 7: Production MD =====\necho "Step 7: Running production MD..."\n${generateStepCommand(9, params, true) ?? ''}\necho "Simulation complete!"`
+    productionStep = `# ===== STEP 7: Production MD =====\necho "Step 7: Running production MD..."\n${generateStepCommand(9, params, true)}\necho "Simulation complete!"`
   } else {
     productionStep = ''
   }
@@ -250,37 +257,37 @@ function buildBashScript(
     progress >= 1
       ? `# ===== STEP 1: Download Protein Structure =====
 echo "Step 1: Downloading protein structure..."
-${generateStepCommand(2, params, true) ?? ''}`
+${generateStepCommand(2, params, true)}`
       : '',
     progress >= 2
       ? `# ===== STEP 2: Create Topology =====
 echo "Step 2: Creating topology..."
-${generateStepCommand(3, params, true) ?? ''}`
+${generateStepCommand(3, params, true)}`
       : '',
     progress >= 3
       ? `# ===== STEP 3: Define Box and Solvate =====
 echo "Step 3: Defining box and solvating..."
-${generateStepCommand(4, params, true) ?? ''}`
+${generateStepCommand(4, params, true)}`
       : '',
     progress >= 4
       ? `# ===== STEP 4: Add Ions =====
 echo "Step 4: Adding ions..."
-${generateStepCommand(5, params, true) ?? ''}`
+${generateStepCommand(5, params, true)}`
       : '',
     progress >= 4
       ? `# ===== STEP 5: Energy Minimization =====
 echo "Step 5: Running energy minimization..."
-${generateStepCommand(6, params, true) ?? ''}`
+${generateStepCommand(6, params, true)}`
       : '',
     progress >= 5
       ? `# ===== STEP 6: Equilibration =====
 echo "Step 6: Running requested equilibration..."
-${generateStepCommand(7, params, true) ?? ''}`
+${generateStepCommand(7, params, true)}`
       : '',
     progress >= 6 && Object.values(params.verificationParams ?? {}).some(Boolean)
       ? `# ===== STEP 7: Validation =====
 echo "Step 7: Running validation..."
-${generateStepCommand(8, params, true) ?? ''}`
+${generateStepCommand(8, params, true)}`
       : '',
     productionStep
   ].filter(Boolean).join('\n\n')
