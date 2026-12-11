@@ -1,0 +1,75 @@
+FILES INVOLVED IN THE CLEANUP 
+
+***Backend***
+
+    - src\lib\backend\client\data-api.ts
+        - for sure add docstrings *myself*, idk what else rn 
+
+    - src\lib\backend\client\mapping.ts
+        - at the very least delete all unnecessary comments and make sure I understand the difference between this file and the next one
+        - make sure I know where each THING in this file is used
+
+    - src\lib\backend\schemas\simulation.ts
+        - at the very least delete all unnecessary comments and make sure I understand the difference between this file and the next one
+
+    - src\lib\backend\api.ts
+        - remove unnecessary comments
+        - add docstrings *myself*, remove unnecessary comments 
+
+    - src\lib\backend\index.ts
+        - remove unnecessary comments
+        - add docstrings *myself*, remove unnecessary comments 
+
+***Nuts & Bolts***
+
+    - src\types\simulation.types.ts
+        - make sure nothing is currently being used from this file
+    
+    - src\types\util.types.ts
+        - make sure nothing is currently being used from this file
+    
+    - src\utils\gromacs.utils.ts
+        - review where the functions in this file are used
+        - add comments where necessary (about the stuff I added)
+    
+    - src\utils\simulation.utils.ts      
+        - review for the things I added, add comments where necessary
+    
+    - src\hooks\useSimulationLogic.ts
+        - review and add comments where necessary
+    
+    - src\contexts\SimulationProvider.tsx
+        - review and add comments where necessary (stuff that I'm sure wasn't there originally, how and *when* it works)
+        - make sure I understand in what cases it gets used, in what cases each of its functions get used, in what case the provider itself gets used
+    
+    - src\contexts\SimulationContext.ts
+        - review and add comments where necessary (stuff I added)
+    
+    - src\constants\simulation.constants.ts
+        - review it, remember what changed, that's it
+
+***Frontend***
+
+    - briefly review:  
+        - src\pages\CreateSimulation.tsx
+        - src\pages\SimulationDetail.tsx
+        - src\pages\Dashboard.tsx
+
+        *add comments where necessary
+
+
+Cleanup ideas/notes
+
+- Lauren
+    - need a script to set the base route (called by the yaml file based on branch being deployed, or something)
+    - "so simulation.ts is separate from simulation.types.ts. is there any way to have them sync with each other, or else you will have to edit in two places?" -> if simulation.types.ts isn't even used then delete it
+    - general code cleanup (yes I know its bad); remove commented out code; prettier for spacing
+    - I should message lauren that I'm not sure what should go there in place of the new line symbol; looks like its intentional?
+    - I should note the changes in types since creating the simulation layer (audit simulations & simulation_versions, to be safe); both frontend and backend versions *this will already be done earlier, but if I don't get to it or want to do more
+
+- Jackson (as I do the other stuff I'll know what to put here, for sure, cleanup notes, refactoring ideas, etc.; then I just gotta DO IT)
+    - CONFIRM WITH MARCUS: does listSimulations: () => request('GET', '/simulations?select=*&order=updated_at.desc') pose a security risk, is there already an rpc we could use instead?
+    - review data api repo for specific simulation version behavior - if you update an old version does it then not update the simulation cuz its only the old version that got updated?
+    - should I be manually forcing the expected version on the frontend even, anyway? ask Marcus
+    - is function draftShape<T extends Record<string, z.ZodType>>(shape: T) necessary? I thought we did a diff before updating anyway- specifically to allow us to send less data through the API, always nice, might be specifically so, not sure
+
