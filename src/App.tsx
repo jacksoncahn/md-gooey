@@ -1,11 +1,12 @@
 import './App.css'
 import { Outlet, useMatches } from 'react-router'
 import { client } from '@/services/auth'
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 // import { useNavigate } from 'react-router'
 import { useAuthStore, signUp, signIn } from '@/services/auth'
+
 
 export default function App() {
   const { user, session, setUser, setSession } = useAuthStore()
@@ -13,28 +14,9 @@ export default function App() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [isSignUp, setIsSignUp] = useState(true)
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    client.auth.getSession().then(result => {
-      if (result.data?.session && result.data?.user) {
-        setSession(result.data.session)
-        setUser(result.data.user)
-      }
-      setLoading(false)
-    })
-  }, [])
 
   const handleSubmit = async (e: React.SubmitEvent) => {
     e.preventDefault()
-    // const result = isSignUp
-    //   ? await client.signUp.email({ name: email.split('@')[0] || 'User', email, password })
-    //   : await client.signIn.email({ email, password });
-
-    // if (result.error) {
-    //   alert(result.error.message);
-    //   return;
-    // }
 
     if (isSignUp) {
       await signUp(email, password)
@@ -51,10 +33,6 @@ export default function App() {
 
   if (isNotFound) {
     return <Outlet />
-  }
-
-  if (loading) {
-    return <div>Loading…</div>
   }
 
   if (session && user) {

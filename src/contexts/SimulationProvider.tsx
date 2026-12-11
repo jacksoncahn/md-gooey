@@ -26,6 +26,9 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
   const simulationId = id ? id : ''
   const [refreshOnFocus, setRefreshOnFocus] = useState(0)
 
+  const [simName, setSimName] = useState('')
+  const [simulationParams, setSimulationParams] = useState<SimulationParamsDraftInput>({})
+
   const [previousSnapshot, setPreviousSnapshot] = useState<{
     id?: string
     currentVersion?: number
@@ -70,9 +73,6 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
     document.addEventListener('visibilitychange', handleVisibilityChange)
     return () => document.removeEventListener('visibilitychange', handleVisibilityChange)
   }, [])
-
-  const [simName, setSimName] = useState('')
-  const [simulationParams, setSimulationParams] = useState<SimulationParamsDraftInput>({})
 
   const createSimulation = async () => {
     const result = await createSimulationRequest({ simName, settings: simulationParams })

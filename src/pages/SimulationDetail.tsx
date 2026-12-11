@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { ChevronLeft, Copy, Download, Pencil } from 'lucide-react'
 import { useParams, useNavigate } from 'react-router'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { getSimulation } from '@/lib/backend/api'
 import type { SimulationRecord } from '@/lib/backend/client/mapping'
 import { generateBashScriptFromSettings } from '@/utils/gromacs.utils'
@@ -13,21 +13,24 @@ import { AppFooter } from '@/components/shared/app-footer'
 
 export default function SimulationDetail() {
   const { id } = useParams()
+  if (!id) {
+    return <div>No simulation ID found</div>
+  }
+  return <SimulationDetailContent id={id} key={id} />
+}
+
+function SimulationDetailContent({ id }: { id: string}) {
   const navigate = useNavigate()
   const { copied, error: copyError, copy } = useCopyToClipboard()
   const [simulation, setSimulation] = useState<SimulationRecord | null>()
 
-  useEffect(() => {
-    setSimulation(undefined)
-    if (id) {
-      getSimulation(id)
-        .then(setSimulation)
-        .catch(error => {
-          console.error('Failed to load simulation:', error)
-          setSimulation(null)
-        })
-    }
-  }, [id])
+
+  getSimulation(id)
+    .then(setSimulation)
+    .catch(error => {
+      console.error('Failed to load simulation:', error)
+      setSimulation(null)
+    })
 
   const script = useMemo(
     () => (simulation ? generateBashScriptFromSettings(simulation.simName, simulation.simulation_params) : ''),

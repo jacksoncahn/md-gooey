@@ -55,3 +55,14 @@ export async function signIn(email: string, password: string) {
 //     return session.token
 //   }
 // }
+
+export async function loadSession() {
+  const result = await client.auth.getSession()
+  if (result.data?.session && result.data?.user) {
+    useAuthStore.getState().setSession(result.data.session)
+    useAuthStore.getState().setUser(result.data.user)
+  }
+}
+
+//? Load the session on mount
+void loadSession()
