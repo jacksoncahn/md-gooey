@@ -51,6 +51,7 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
         setSimulationParams(result.simulation_params)
         setSimName(result.simName)
       } catch (error) {
+        console.error(error)
       }
     }
 

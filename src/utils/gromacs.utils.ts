@@ -162,10 +162,18 @@ export function generateStepCommand(
  */
 function stepProgress(params: SimulationParamsDraftInput): number {
   const isFilled = (value: unknown): boolean => {
-    if (value === undefined || value === null) return false
-    if (typeof value === 'string') return value.trim().length > 0
-    if (Array.isArray(value)) return value.length > 0
-    if (typeof value === 'object') return Object.keys(value).length > 0
+    if (value === undefined || value === null) {
+      return false
+    }
+    if (typeof value === 'string') {
+      return value.trim().length > 0
+    }
+    if (Array.isArray(value)) {
+      return value.length > 0
+    }
+    if (typeof value === 'object') {
+      return Object.keys(value).length > 0
+    }
     return true
   }
 
@@ -180,7 +188,9 @@ function stepProgress(params: SimulationParamsDraftInput): number {
 
   let completedSteps = 0
   for (const fields of steps) {
-    if (fields.some(field => !isFilled(params[field]))) return completedSteps
+    if (fields.some(field => !isFilled(params[field]))) {
+      return completedSteps
+    }
     completedSteps++
   }
 

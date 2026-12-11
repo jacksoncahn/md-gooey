@@ -49,9 +49,13 @@ export default function App() {
     }
   }
 
-  if (isNotFound) return <Outlet />
+  if (isNotFound) {
+    return <Outlet />
+  }
 
-  if (loading) return <div>Loading…</div>
+  if (loading) {
+    return <div>Loading…</div>
+  }
 
   if (session && user) {
     return <Outlet />
