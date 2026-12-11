@@ -22,9 +22,10 @@ const router = createBrowserRouter(
         { index: true, Component: Home },
         { path: 'dashboard', Component: Dashboard },
         {
+          //SimulationStep internally handles when route == 'simulation/new'
           path: 'simulation/new',
           Component: CreateSimulation,
-          children: [{ path: ':stepNumber', Component: SimulationStep }]
+          children: [{ index: true, Component: SimulationStep }]
         },
         { path: 'simulation/:id', Component: SimulationDetail },
         {
@@ -37,7 +38,7 @@ const router = createBrowserRouter(
     }
     //create base name which is required for browser router
   ],
-  { basename: '/gh-pages-browser-router/dev' }
+  { basename: '/md-gooey/dev' }
 )
 
 // const router = createHashRouter([

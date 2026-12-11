@@ -29,14 +29,8 @@ function NavigationButtons() {
 
 export default function CreateSimulation() {
   const { stepNumber } = useParams()
-  const navigate = useNavigate()
+  // const navigate = useNavigate()
   const currentStep = stepNumber ? parseInt(stepNumber) : 0
-
-  useEffect(() => {
-    if (!stepNumber) {
-      navigate('/simulation/new/0', { replace: true })
-    }
-  }, [stepNumber, navigate])
 
   return (
     <SimulationProvider>

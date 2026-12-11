@@ -10,7 +10,7 @@ export function NavBar({ showButton = true }: { showButton?: boolean }) {
   const { user, setUser, setSession } = useAuthStore()
 
   const handleNewSimulation = () => {
-    navigate('/simulation/new/0')
+    navigate('/simulation/new')
   }
 
   const signOut = () => {

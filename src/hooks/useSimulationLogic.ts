@@ -33,9 +33,9 @@ export const useSimulationLogic = (
       if (currentStep === 0 && !simulation.previousSnapshot.id) {
         const result = await simulation.createSimulation()
 
-        //if the user is on the new simulation page and clicks next, replace route with the edit page using the new simulation id
-        if (/^\/simulation\/new(?:\/|$)/.test(pathname)) {
-          navigate(`/simulation/edit/${result.id}/${currentStep + 1}`, { replace: true })
+        // Leave edit/:id/0 behind the current page so Back returns to the name step.
+        if (pathname.includes('new')) {
+          navigate(`/simulation/edit/${result.id}/1`, { replace: true })
           return
         }
       } else {

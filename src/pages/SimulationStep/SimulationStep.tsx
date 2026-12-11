@@ -1,4 +1,4 @@
-import { useParams } from 'react-router'
+import { useParams, useLocation } from 'react-router'
 
 // Import all step components
 import StepZero from './steps/StepZero'
@@ -39,7 +39,15 @@ const STEP_COMPONENTS = [
  */
 export default function SimulationStep() {
   const { stepNumber } = useParams()
-  const currentStep = Math.floor(Number(stepNumber || '0'))
+
+  let currentStep = 0
+  
+  //check path for 'new' using useLocation
+  const location = useLocation()
+  const pathname = location.pathname
+  if (!pathname.includes('new')) {
+    currentStep = Math.floor(Number(stepNumber))
+  }
 
   // Get the appropriate step component
   const StepComponent = STEP_COMPONENTS[currentStep]
