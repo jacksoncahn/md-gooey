@@ -68,7 +68,7 @@ export function SimulationCard({ simulation, status }: SimulationCardProps) {
       }}
     >
       {/* TODO: could add picture representation of sim */}
-      <CardTitle className="text-xl text-left mb-0.5">{simulation.name}</CardTitle>
+      <CardTitle className="truncate text-xl text-left mb-0.5">{simulation.name}</CardTitle>
       <CardContent className="p-0">
         <div className="flex flex-col gap-2 items-start">
           <div className="flex flex-row gap-3 items-center text-sm">
