@@ -2,7 +2,7 @@ import { Input } from '@/components/ui/input'
 import { useSimulation } from '@/hooks/useSimulation'
 import { ControlledCombobox } from '@/components/shared/ControlledCombobox'
 import { CodeBlock } from '@/components/shared/CodeBlock'
-import { BoxTypes, type BoxType } from '@/types/simulation.types'
+import { boxTypeSchema, type BoxType } from '@/lib/backend/schemas/simulation'
 import { generateStepCommand } from '@/utils/gromacs.utils'
 import { STEP_CONFIG } from '@/constants/simulation.constants'
 
@@ -36,7 +36,7 @@ export default function StepFour() {
         </div>
         <ControlledCombobox
           label="Box Type"
-          items={Object.values(BoxTypes)}
+          items={[...boxTypeSchema.options]}
           value={params.boxType ?? undefined}
           onChange={value => simulation.updateBoxType(value as BoxType)}
         />

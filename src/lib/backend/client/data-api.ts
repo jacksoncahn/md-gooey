@@ -1,5 +1,18 @@
 import { client } from '@/services/auth'
 
+/**
+ * DataApiClientOptions is a type used for the arguments of createDataApiClient
+ *
+ * **idleMs**: how long the database takes to go idle  
+ *
+ * **warmUpBackoffMs**: the different lengths of time the client waits until checking if the database has spun up to check (and potentially ping) it for a warmup; goes through the array of durations
+ *
+ * **retryBackoffMs**: the different lengths of time the client waits before retrying a request; goes through the array of durations
+ *
+ * **sleep**: executes a mock request for a specific amount of milliseconds (the client will use warmUpBackOffMs and retryBackOffMs for that)
+ *
+ * **now**: gets the current time
+ */
 export type DataApiClientOptions = {
   idleMs?: number
   warmUpBackoffMs?: number[]
@@ -10,8 +23,26 @@ export type DataApiClientOptions = {
 
 export type SimulationSettings = Record<string, unknown>
 
+//backend save result
 export type SaveResult = { id: string; version: number; is_complete: boolean }
 
+/**
+ * DataApiClient types the data api client singleton, through which the frontend interacts with the database
+ *
+ * **request**: is a generic method for rpc data-api requests
+ *
+ * **currentUserId()**: fetches the current user's id
+ *
+ * **listSimulations()**: fetches the current user's simulations saved in the database
+ *
+ * **getSimulation()**: fetches a single simulation by id
+ *
+ * **listVersions()**: fetches all simulation versions of a simulation by id
+ *
+ * **createSimulation()**: takes a name, and an optional settings and script generator version to create a new simulation in the database
+ *
+ * **updateSimulation()**: takes an id, expected version, changes, and script generator version to update a simulation in the database
+ */
 export type DataApiClient = {
   request<T>(method: string, path: string, body?: unknown): Promise<T>
   currentUserId(): Promise<string>
@@ -76,6 +107,12 @@ export function isColdStartError(error: unknown): boolean {
   return false
 }
 
+/**
+ * createDataApiClient builds a **DataApiClient**, complete with warm up and cold start retries
+ *
+ * @param options - {@link DataApiClientOptions}
+ * @returns A {@link DataApiClient} object.
+ */
 export function createDataApiClient(options: DataApiClientOptions = {}): DataApiClient {
   const idleMs = options.idleMs ?? 4 * 60 * 1000
   const warmUpBackoffMs = options.warmUpBackoffMs ?? [200, 400, 800, 1600, 3200]
@@ -104,9 +141,7 @@ export function createDataApiClient(options: DataApiClientOptions = {}): DataApi
         throw new Error(`Unsupported RPC method: ${method}`)
       }
 
-      const args = method === 'POST' && body && typeof body === 'object'
-        ? body as Record<string, unknown>
-        : {}
+      const args = method === 'POST' && body && typeof body === 'object' ? (body as Record<string, unknown>) : {}
       return send<T>(() => client.rpc(decodeURIComponent(rpcName), args))
     }
 
@@ -218,12 +253,11 @@ export function createDataApiClient(options: DataApiClientOptions = {}): DataApi
   return {
     request,
     currentUserId: () => request<string>('GET', '/rpc/current_user_id'),
+
+    //TODO: confirm with Marcus that this is okay
     listSimulations: () => request('GET', '/simulations?select=*&order=updated_at.desc'),
-    getSimulation: async <T,>(id: string) => {
-      const rows = await request<T[]>(
-        'GET',
-        `/simulations?select=*&id=eq.${encodeURIComponent(id)}`
-      )
+    getSimulation: async <T>(id: string) => {
+      const rows = await request<T[]>('GET', `/simulations?select=*&id=eq.${encodeURIComponent(id)}`)
       return rows[0] ?? null
     },
     listVersions: simulationId =>

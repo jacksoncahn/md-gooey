@@ -1,6 +1,6 @@
 import './App.css'
 import { Outlet, useMatches } from 'react-router'
-import { client} from "@/services/auth"
+import { client } from '@/services/auth'
 import { useState, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -10,23 +10,23 @@ import { useAuthStore, signUp, signIn } from '@/services/auth'
 export default function App() {
   const { user, session, setUser, setSession } = useAuthStore()
   const isNotFound = useMatches().some(match => match.params['*'] !== undefined)
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [isSignUp, setIsSignUp] = useState(true);
-  const [loading, setLoading] = useState(true);
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [isSignUp, setIsSignUp] = useState(true)
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    client.auth.getSession().then((result) => {
+    client.auth.getSession().then(result => {
       if (result.data?.session && result.data?.user) {
-        setSession(result.data.session);
-        setUser(result.data.user);
+        setSession(result.data.session)
+        setUser(result.data.user)
       }
-      setLoading(false);
-    });
-  }, []);
+      setLoading(false)
+    })
+  }, [])
 
   const handleSubmit = async (e: React.SubmitEvent) => {
-    e.preventDefault();
+    e.preventDefault()
     // const result = isSignUp
     //   ? await client.signUp.email({ name: email.split('@')[0] || 'User', email, password })
     //   : await client.signIn.email({ email, password });
@@ -42,42 +42,32 @@ export default function App() {
       await signIn(email, password)
     }
 
-    const sessionResult = await client.auth.getSession();
+    const sessionResult = await client.auth.getSession()
     if (sessionResult.data?.session && sessionResult.data?.user) {
-        setSession(sessionResult.data.session);
-        setUser(sessionResult.data.user);
+      setSession(sessionResult.data.session)
+      setUser(sessionResult.data.user)
     }
-  };
+  }
 
   if (isNotFound) return <Outlet />
 
-  if (loading) return <div>Loading…</div>;
+  if (loading) return <div>Loading…</div>
 
   if (session && user) {
-    return (
-      <Outlet />
-    );
+    return <Outlet />
   }
 
- return (
+  return (
     <div className="flex min-h-screen items-center justify-center">
       <form onSubmit={handleSubmit} className="flex w-80 flex-col gap-3">
-        <h1 className="text-xl font-semibold">
-          {isSignUp ? 'Sign Up' : 'Sign In'}
-        </h1>
+        <h1 className="text-xl font-semibold">{isSignUp ? 'Sign Up' : 'Sign In'}</h1>
 
-        <Input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
+        <Input type="email" placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} required />
         <Input
           type="password"
           placeholder="Password"
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          onChange={e => setPassword(e.target.value)}
           required
         />
 
@@ -89,7 +79,7 @@ export default function App() {
               Already have an account?{' '}
               <a
                 href="#"
-                onClick={(e) => {
+                onClick={e => {
                   e.preventDefault()
                   setIsSignUp(false)
                 }}
@@ -103,7 +93,7 @@ export default function App() {
               Don't have an account?{' '}
               <a
                 href="#"
-                onClick={(e) => {
+                onClick={e => {
                   e.preventDefault()
                   setIsSignUp(true)
                 }}
@@ -116,5 +106,5 @@ export default function App() {
         </p>
       </form>
     </div>
- )
+  )
 }

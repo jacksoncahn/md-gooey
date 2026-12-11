@@ -13,27 +13,32 @@ import SimulationDetail from './pages/SimulationDetail.tsx'
 import NotFound from './pages/NotFound.tsx'
 import SimulationStep from './pages/SimulationStep/SimulationStep.tsx'
 
-const router = createBrowserRouter([
-  {
-    path: '/',
-    Component: App,
-    children: [
-      { index: true, Component: Home },
-      { path: 'dashboard', Component: Dashboard },
-      {
-        path: 'simulation/new',
-        Component: CreateSimulation,
-        children: [{ path: ':stepNumber', Component: SimulationStep }]
-      },
-      { path: 'simulation/:id', Component: SimulationDetail },
-      {path: 'simulation/edit/:id', Component: CreateSimulation,
-        children: [{path: ':stepNumber', Component: SimulationStep}]
-      },
-      { path: '*', Component: NotFound }
-    ]
-  }
-  //create base name which is required for browser router
-], { basename: '/gh-pages-browser-router/dev' })
+const router = createBrowserRouter(
+  [
+    {
+      path: '/',
+      Component: App,
+      children: [
+        { index: true, Component: Home },
+        { path: 'dashboard', Component: Dashboard },
+        {
+          path: 'simulation/new',
+          Component: CreateSimulation,
+          children: [{ path: ':stepNumber', Component: SimulationStep }]
+        },
+        { path: 'simulation/:id', Component: SimulationDetail },
+        {
+          path: 'simulation/edit/:id',
+          Component: CreateSimulation,
+          children: [{ path: ':stepNumber', Component: SimulationStep }]
+        },
+        { path: '*', Component: NotFound }
+      ]
+    }
+    //create base name which is required for browser router
+  ],
+  { basename: '/gh-pages-browser-router/dev' }
+)
 
 // const router = createHashRouter([
 //   {

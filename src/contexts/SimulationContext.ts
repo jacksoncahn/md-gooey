@@ -1,8 +1,6 @@
 import { createContext } from 'react'
-import type { SimulationParamsDraftInput } from '@/lib/backend/schemas/simulation'
-import type { SaveResult } from '@/lib/backend/api'
-import type { SimulationRecord } from '@/lib/backend/client/mapping'
 import type {
+  SimulationParamsDraftInput,
   ForceField,
   WaterModel,
   BoxType,
@@ -11,7 +9,9 @@ import type {
   EquilibrationOptions,
   ProteinMetadata,
   SolventGroup
-} from '@/types/simulation.types'
+} from '@/lib/backend/schemas/simulation'
+import type { SaveResult } from '@/lib/backend/api'
+import type { SimulationRecord } from '@/lib/backend/client/mapping'
 
 interface SimulationContextType {
   previousSnapshot: {

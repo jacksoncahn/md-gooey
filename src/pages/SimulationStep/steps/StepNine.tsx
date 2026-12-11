@@ -35,17 +35,11 @@ export default function StepNine() {
   const { title, description } = STEP_CONFIG[9]
 
   const inputValue = (value: number | null | undefined, defaultValue: number) =>
-    value === undefined ? defaultValue : value ?? ''
+    value === undefined ? defaultValue : (value ?? '')
 
-  const updateNumericValue = (
-    key: MdpNumericField,
-    value: string
-  ) => {
+  const updateNumericValue = (key: MdpNumericField, value: string) => {
     const numericValue = value === '' ? null : Number(value)
-    simulation.updateSimulationParam(
-      key,
-      numericValue !== null && numericValue < 0 ? 0 : numericValue
-    )
+    simulation.updateSimulationParam(key, numericValue !== null && numericValue < 0 ? 0 : numericValue)
   }
 
   return (
@@ -54,10 +48,14 @@ export default function StepNine() {
       <p className="text-center">{description}</p>
 
       <section className="w-full" aria-labelledby="basic-mdp-settings">
-        <h3 id="basic-mdp-settings" className="mb-3 text-lg font-semibold">Basic settings</h3>
+        <h3 id="basic-mdp-settings" className="mb-3 text-lg font-semibold">
+          Basic settings
+        </h3>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="flex flex-col gap-2">
-            <label htmlFor="temperatureK" className="text-sm font-medium">Target temperature (K)</label>
+            <label htmlFor="temperatureK" className="text-sm font-medium">
+              Target temperature (K)
+            </label>
             <Input
               id="temperatureK"
               type="number"
@@ -69,7 +67,9 @@ export default function StepNine() {
             />
           </div>
           <div className="flex flex-col gap-2">
-            <label htmlFor="pressureBar" className="text-sm font-medium">Target pressure (bar)</label>
+            <label htmlFor="pressureBar" className="text-sm font-medium">
+              Target pressure (bar)
+            </label>
             <Input
               id="pressureBar"
               type="number"
@@ -81,7 +81,9 @@ export default function StepNine() {
             />
           </div>
           <div className="flex flex-col gap-2">
-            <label htmlFor="nvtLengthPs" className="text-sm font-medium">NVT duration (ps)</label>
+            <label htmlFor="nvtLengthPs" className="text-sm font-medium">
+              NVT duration (ps)
+            </label>
             <Input
               id="nvtLengthPs"
               type="number"
@@ -93,7 +95,9 @@ export default function StepNine() {
             />
           </div>
           <div className="flex flex-col gap-2">
-            <label htmlFor="nptLengthPs" className="text-sm font-medium">NPT duration (ps)</label>
+            <label htmlFor="nptLengthPs" className="text-sm font-medium">
+              NPT duration (ps)
+            </label>
             <Input
               id="nptLengthPs"
               type="number"
@@ -105,7 +109,9 @@ export default function StepNine() {
             />
           </div>
           <div className="flex flex-col gap-2">
-            <label htmlFor="productionLengthNs" className="text-sm font-medium">Production duration (ns)</label>
+            <label htmlFor="productionLengthNs" className="text-sm font-medium">
+              Production duration (ns)
+            </label>
             <Input
               id="productionLengthNs"
               type="number"
@@ -117,7 +123,9 @@ export default function StepNine() {
             />
           </div>
           <div className="flex flex-col gap-2">
-            <label htmlFor="frameIntervalPs" className="text-sm font-medium">Frame save interval (ps)</label>
+            <label htmlFor="frameIntervalPs" className="text-sm font-medium">
+              Frame save interval (ps)
+            </label>
             <Input
               id="frameIntervalPs"
               type="number"
@@ -147,11 +155,15 @@ export default function StepNine() {
         className="w-full"
         aria-labelledby="advanced-mdp-settings-title"
       >
-        <h3 id="advanced-mdp-settings-title" className="mb-3 text-lg font-semibold">Advanced settings</h3>
+        <h3 id="advanced-mdp-settings-title" className="mb-3 text-lg font-semibold">
+          Advanced settings
+        </h3>
         <div className="mt-4 flex flex-col gap-6">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="flex flex-col gap-2">
-              <label htmlFor="timeStepFs" className="text-sm font-medium">Time step (fs)</label>
+              <label htmlFor="timeStepFs" className="text-sm font-medium">
+                Time step (fs)
+              </label>
               <Input
                 id="timeStepFs"
                 type="number"
@@ -163,19 +175,26 @@ export default function StepNine() {
               />
             </div>
             <div className="flex flex-col gap-2">
-              <label htmlFor="minimizationForceTolerance" className="text-sm font-medium">Minimization force tolerance</label>
+              <label htmlFor="minimizationForceTolerance" className="text-sm font-medium">
+                Minimization force tolerance
+              </label>
               <Input
                 id="minimizationForceTolerance"
                 type="number"
                 min={1}
                 max={100000}
                 step={1}
-                value={inputValue(simulation.simulationParams.minimizationForceTolerance, mdpDefaults.minimizationForceTolerance)}
+                value={inputValue(
+                  simulation.simulationParams.minimizationForceTolerance,
+                  mdpDefaults.minimizationForceTolerance
+                )}
                 onChange={event => updateNumericValue('minimizationForceTolerance', event.currentTarget.value)}
               />
             </div>
             <div className="flex flex-col gap-2">
-              <label htmlFor="minimizationMaxSteps" className="text-sm font-medium">Maximum minimization steps</label>
+              <label htmlFor="minimizationMaxSteps" className="text-sm font-medium">
+                Maximum minimization steps
+              </label>
               <Input
                 id="minimizationMaxSteps"
                 type="number"
@@ -187,7 +206,9 @@ export default function StepNine() {
               />
             </div>
             <div className="flex flex-col gap-2">
-              <label htmlFor="thermostatTauPs" className="text-sm font-medium">Thermostat coupling time (ps)</label>
+              <label htmlFor="thermostatTauPs" className="text-sm font-medium">
+                Thermostat coupling time (ps)
+              </label>
               <Input
                 id="thermostatTauPs"
                 type="number"
@@ -199,7 +220,9 @@ export default function StepNine() {
               />
             </div>
             <div className="flex flex-col gap-2">
-              <label htmlFor="barostatTauPs" className="text-sm font-medium">Barostat coupling time (ps)</label>
+              <label htmlFor="barostatTauPs" className="text-sm font-medium">
+                Barostat coupling time (ps)
+              </label>
               <Input
                 id="barostatTauPs"
                 type="number"
@@ -211,7 +234,9 @@ export default function StepNine() {
               />
             </div>
             <div className="flex flex-col gap-2">
-              <label htmlFor="compressibility" className="text-sm font-medium">Compressibility (bar⁻¹)</label>
+              <label htmlFor="compressibility" className="text-sm font-medium">
+                Compressibility (bar⁻¹)
+              </label>
               <Input
                 id="compressibility"
                 type="number"
@@ -223,7 +248,9 @@ export default function StepNine() {
               />
             </div>
             <div className="flex flex-col gap-2">
-              <label htmlFor="energyIntervalPs" className="text-sm font-medium">Log and energy save interval (ps)</label>
+              <label htmlFor="energyIntervalPs" className="text-sm font-medium">
+                Log and energy save interval (ps)
+              </label>
               <Input
                 id="energyIntervalPs"
                 type="number"
@@ -235,7 +262,9 @@ export default function StepNine() {
               />
             </div>
             <div className="flex flex-col gap-2">
-              <label htmlFor="cutoffNm" className="text-sm font-medium">Cutoff override (nm)</label>
+              <label htmlFor="cutoffNm" className="text-sm font-medium">
+                Cutoff override (nm)
+              </label>
               <Input
                 id="cutoffNm"
                 type="number"
@@ -253,13 +282,17 @@ export default function StepNine() {
               label="Bond constraints"
               items={[...bondConstraintsSchema.options]}
               value={simulation.simulationParams.bondConstraints ?? mdpDefaults.bondConstraints}
-              onChange={value => simulation.updateSimulationParam('bondConstraints', bondConstraintsSchema.parse(value))}
+              onChange={value =>
+                simulation.updateSimulationParam('bondConstraints', bondConstraintsSchema.parse(value))
+              }
             />
             <ControlledCombobox
               label="Minimization algorithm"
               items={[...minimizationAlgorithmSchema.options]}
               value={simulation.simulationParams.minimizationAlgorithm ?? mdpDefaults.minimizationAlgorithm}
-              onChange={value => simulation.updateSimulationParam('minimizationAlgorithm', minimizationAlgorithmSchema.parse(value))}
+              onChange={value =>
+                simulation.updateSimulationParam('minimizationAlgorithm', minimizationAlgorithmSchema.parse(value))
+              }
             />
             <ControlledCombobox
               label="Thermostat"

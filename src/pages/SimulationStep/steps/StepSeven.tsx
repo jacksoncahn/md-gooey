@@ -3,7 +3,7 @@ import { ControlledCombobox } from '@/components/shared/ControlledCombobox'
 import { CodeBlock } from '@/components/shared/CodeBlock'
 import { generateStepCommand } from '@/utils/gromacs.utils'
 import { STEP_CONFIG } from '@/constants/simulation.constants'
-import type { EquilibrationOptions } from '@/types/simulation.types'
+import type { EquilibrationOptions } from '@/lib/backend/schemas/simulation'
 import { MaxWarnings } from '@/components/simulation/max-warnings'
 
 /**

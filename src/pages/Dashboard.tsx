@@ -1,8 +1,6 @@
 import { SimulationCard } from '@/components/dashboard/simulation-card'
 import { AppFooter } from '@/components/shared/app-footer'
 import { NavBar } from '@/components/shared/nav-bar'
-// import type { Simulation } from '@/types/simulation.types'
-// import { getAllSimulations } from '@/utils/simulation.utils'
 import { listSimulations } from '@/lib/backend/api'
 import type { SimulationRecord } from '@/lib/backend'
 import { useState, useEffect } from 'react'

@@ -1,6 +1,3 @@
-// The functions the UI calls to read and save simulations. Frontend-owned:
-// this file is not synced. Pure logic (row conversion, cleaning) lives in the
-// synced ./client/mapping.ts, which is tested in the backend repo.
 import { z } from 'zod'
 import { backend } from '.'
 import { DataApiError } from './client/data-api'
@@ -14,15 +11,14 @@ import {
   type SimulationVersionRecord,
   type SimulationVersionRow
 } from './client/mapping'
-import { simNameSchema, simulationParamsDraftSchema, simulationParamsSchema } from './schemas/simulation'
+import { simNameSchema, simulationParamsDraftSchema } from './schemas/simulation'
 import type { SimulationParamsDraftInput } from './schemas/simulation'
 
 declare const APP_VERSION: string
 
+//frontend save result
 export type SaveResult = { id: string; version: number; isComplete: boolean }
 
-// The settings and name failed validation; nothing was sent. `fieldErrors`
-// is keyed by setting name (or `simName`).
 export class SimulationValidationError extends Error {
   readonly fieldErrors: Record<string, string[]>
 
@@ -33,8 +29,6 @@ export class SimulationValidationError extends Error {
   }
 }
 
-// The simulation was saved elsewhere (another tab or device) since it was
-// loaded. Never retry automatically; offer to reload instead.
 export class SimulationConflictError extends Error {
   constructor() {
     super('This simulation was changed in another tab or device. Reload to see the latest version.')
@@ -44,6 +38,13 @@ export class SimulationConflictError extends Error {
 
 type SimulationInput = { simName: string; settings: Record<string, unknown> }
 
+/**
+ * Validates a simulation name and settings.
+ *
+ * @param input - The simulation name and settings to validate.
+ * @returns The cleaned and validated simulation name and settings.
+ * @throws {SimulationValidationError} If the name or settings are invalid.
+ */
 function validate(input: SimulationInput): { simName: string; settings: SimulationParamsDraftInput } {
   const fieldErrors: Record<string, string[]> = {}
   const name = simNameSchema.safeParse(input.simName)
@@ -68,36 +69,55 @@ function toSaveResult(result: { id: string; version: number; is_complete: boolea
   return { id: result.id, version: result.version, isComplete: result.is_complete }
 }
 
-// The signed-in user's simulations.
+/** Lists all simulations belonging to the signed-in user. */
 export async function listSimulations(): Promise<SimulationRecord[]> {
   const rows = await backend.listSimulations<SimulationRow>()
   return rows.map(rowToSimulation)
 }
 
-// One simulation, or null when it does not exist or belongs to someone else.
+/**
+ * Gets a simulation by ID.
+ *
+ * @param id - The simulation ID.
+ * @returns The simulation, or `null` if it does not exist or belongs to another user.
+ */
 export async function getSimulation(id: string): Promise<SimulationRecord | null> {
   const row = await backend.getSimulation<SimulationRow>(id)
   return row ? rowToSimulation(row) : null
 }
 
-// Every saved version of a simulation, newest first.
+/**
+ * Lists the saved versions of a simulation, newest first.
+ *
+ * @param simulationId - The ID of the simulation whose versions to list.
+ * @returns The simulation's versions in descending creation order.
+ */
 export async function listVersions(simulationId: string): Promise<SimulationVersionRecord[]> {
   const rows = await backend.listVersions<SimulationVersionRow>(simulationId)
   return rows.map(versionRowToVersion)
 }
 
-// Saves a new simulation (a draft or complete). Throws
-// SimulationValidationError without sending anything if the input is invalid.
+/**
+ * Creates a simulation as a draft or complete record.
+ *
+ * @param input - The simulation name and settings to save.
+ * @returns The created simulation's ID, version, and completion status.
+ * @throws {SimulationValidationError} If the name or settings are invalid. No request is sent in this case.
+ */
 export async function createSimulation(input: SimulationInput): Promise<SaveResult> {
   const { simName, settings } = validate(input)
   const result = await backend.createSimulation({ simName, settings, scriptGeneratorVersion: APP_VERSION })
   return toSaveResult(result)
 }
 
-// Saves the differences between `saved` (as last loaded or saved) and
-// `edited` as a new version. Returns null, without a request, when nothing
-// changed. Throws SimulationValidationError for invalid input and
-// SimulationConflictError when expectedVersion is out of date.
+/**
+ * Saves the differences between the last loaded or saved input and the edited input as a new version.
+ *
+ * @param input - The simulation ID, expected version, saved state, and edited state.
+ * @returns The new version's save result, or `null` if nothing changed.
+ * @throws {SimulationValidationError} If the edited name or settings are invalid.
+ * @throws {SimulationConflictError} If the expected version is out of date.
+ */
 export async function updateSimulation(input: {
   simulationId: string
   expectedVersion: number
@@ -129,10 +149,4 @@ export async function updateSimulation(input: {
     }
     throw error
   }
-}
-
-// For unsaved wizard drafts only: whether every required setting is filled in
-// and valid. For saved simulations, use the record's isComplete instead.
-export function isSimulationComplete(settings: Record<string, unknown>): boolean {
-  return simulationParamsSchema.safeParse(cleanSettingsForSave(settings)).success
 }

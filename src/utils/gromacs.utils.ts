@@ -1,11 +1,4 @@
-import {
-  WaterModelCoordinateTemplates,
-  // type Simulation
-} from '@/types/simulation.types'
-import {
-  // simulationParamsDraftSchema,
-  type SimulationParamsDraftInput
-} from '@/lib/backend/schemas/simulation'
+import { waterModelCoordinateTemplates, type SimulationParamsDraftInput } from '@/lib/backend/schemas/simulation'
 
 /**
  * Echo values for different gmx energy command outputs.
@@ -16,7 +9,7 @@ const ECHO_VALUES = {
   pressure: `Pressure\\n0\\n`,
   density: `Density\\n0\\n`,
   system_volume: `Volume\\n0\\n`,
-  solvent_SOL: `SOL\\n0\\n` 
+  solvent_SOL: `SOL\\n0\\n`
 } as const
 
 /**
@@ -50,7 +43,7 @@ function withEcho(command: string, echoValue: string, inBashScript: boolean): st
  * values that aren't a real water model (e.g. "None" or an unset placeholder).
  */
 function waterModelCoordinateFile(waterModel: string): string {
-  return (WaterModelCoordinateTemplates as Record<string, string>)[waterModel] ?? ''
+  return (waterModelCoordinateTemplates as Record<string, string>)[waterModel] ?? ''
 }
 
 /**
@@ -135,7 +128,7 @@ export function generateStepCommand(
     equilibration === 'nvt' || equilibration === 'both'
       ? `${gromacsVersion} grompp -f nvt.mdp -c ${proteinId}_em.gro -r ${proteinId}_em.gro -p topol.top -o ${proteinId}_nvt.tpr${enableMaxEquilibrationWarning ? ` -maxwarn ${maxEquilibrationWarnings}` : ''}\n${gromacsVersion} mdrun -deffnm ${proteinId}_nvt${nbFlag}`
       : '',
-    equilibration === 'npt' 
+    equilibration === 'npt'
       ? `${gromacsVersion} grompp -f npt.mdp -c ${proteinId}_em.gro -r ${proteinId}_em.gro -t ${proteinId}_em.cpt -p topol.top -o ${proteinId}_npt.tpr${enableMaxEquilibrationWarning ? ` -maxwarn ${maxEquilibrationWarnings}` : ''}\n${gromacsVersion} mdrun -deffnm ${proteinId}_npt${nbFlag}`
       : '',
     equilibration === 'both'
@@ -156,39 +149,17 @@ export function generateStepCommand(
     9: `${gromacsVersion} grompp -f md.mdp -c ${proteinId}_${equilibration === 'none' ? 'em' : equilibration === 'nvt' ? 'nvt' : 'npt'}.gro -t ${proteinId}_${equilibration === 'none' ? 'em' : equilibration === 'nvt' ? 'nvt' : 'npt'}.cpt -p topol.top -o ${proteinId}_md.tpr${enableRunSimulationWarning ? ` -maxwarn ${maxRunSimulationWarnings}` : ''}\n${gromacsVersion} mdrun -deffnm ${proteinId}_md${nbFlag}`
   }
 
-
   return commands[step]
 }
 
 /**
- * Generates a complete bash script for the entire GROMACS simulation workflow.
- * Includes configuration header with all parameters and all simulation steps.
+ * Counts how many consecutive setup steps have their required fields filled,
+ * stopping at the first incomplete step. Used to decide which commands the
+ * generated bash script includes.
  *
- * @param simulation - Complete or partial simulation object
- * @param useISODate - Use ISO date format (default: true)
- * @returns Complete bash script as a string
+ * @param params -{@link SimulationParamsDraftInput}
+ * @returns -{@link number}
  */
-
-//unused
-// export function generateBashScript(
-//   simulation: Simulation | Partial<Simulation> | null | undefined,
-//   useISODate: boolean = true
-// ): string {
-//   if (!simulation) {
-//     return ''
-//   }
-
-//   const simName = simulation.simName || 'Unknown Simulation'
-//   const dateString = useISODate
-//     ? new Date().toISOString()
-//     : simulation.created_at
-//       ? new Date(simulation.created_at).toLocaleString()
-//       : new Date().toLocaleString()
-
-//   const params = simulationParamsDraftSchema.parse(simulation.simulation_params)
-//   return buildBashScript(simName, params, dateString)
-// }
-
 function stepProgress(params: SimulationParamsDraftInput): number {
   const isFilled = (value: unknown): boolean => {
     if (value === undefined || value === null) return false
@@ -209,25 +180,26 @@ function stepProgress(params: SimulationParamsDraftInput): number {
 
   let completedSteps = 0
   for (const fields of steps) {
-    if (fields.some((field) => !isFilled(params[field]))) return completedSteps
+    if (fields.some(field => !isFilled(params[field]))) return completedSteps
     completedSteps++
   }
 
   return completedSteps
 }
 
-export function generateBashScriptFromSettings(
-  simName: string,
-  params: SimulationParamsDraftInput
-): string {
+export function generateBashScriptFromSettings(simName: string, params: SimulationParamsDraftInput): string {
   return buildBashScript(simName || 'Unknown Simulation', params, new Date().toISOString())
 }
 
-function buildBashScript(
-  simName: string,
-  params: SimulationParamsDraftInput,
-  dateString: string
-): string {
+/**
+ * Builds a bash script from the simulation parameters.
+ *
+ * @param simName - Simulation name
+ * @param params - Simulation parameters
+ * @param dateString - Date string
+ * @returns Bash script as a string
+ */
+function buildBashScript(simName: string, params: SimulationParamsDraftInput, dateString: string): string {
   const {
     gromacsVersion,
     proteinId,
@@ -290,7 +262,9 @@ echo "Step 7: Running validation..."
 ${generateStepCommand(8, params, true)}`
       : '',
     productionStep
-  ].filter(Boolean).join('\n\n')
+  ]
+    .filter(Boolean)
+    .join('\n\n')
 
   return `#!/bin/bash
 # GROMACS Molecular Dynamics Simulation Script

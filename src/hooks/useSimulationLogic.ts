@@ -18,11 +18,7 @@ export const useSimulationLogic = (
    * Validates the current step has all required fields filled
    */
   const isCurrentStepValid = (): boolean => {
-    return validateStep(
-      currentStep,
-      simulation.simName,
-      simulation.simulationParams
-    )
+    return validateStep(currentStep, simulation.simName, simulation.simulationParams)
   }
 
   /**
@@ -37,6 +33,7 @@ export const useSimulationLogic = (
       if (currentStep === 0 && !simulation.previousSnapshot.id) {
         const result = await simulation.createSimulation()
 
+        //if the user is on the new simulation page and clicks next, replace route with the edit page using the new simulation id
         if (/^\/simulation\/new(?:\/|$)/.test(pathname)) {
           navigate(`/simulation/edit/${result.id}/${currentStep + 1}`, { replace: true })
           return
@@ -46,7 +43,6 @@ export const useSimulationLogic = (
       }
 
       if (currentStep < totalSteps - 1) {
-        
         navigate(`${pathname.replace(/\/[^/]+$/, '')}/${currentStep + 1}`)
       } else {
         simulation.completeSimulation()

@@ -1,4 +1,4 @@
-import type { ProteinMetadata } from '@/types/simulation.types'
+import type { ProteinMetadata } from '@/lib/backend/schemas/simulation'
 
 type GraphQLResponse<T> = {
   data?: T

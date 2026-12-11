@@ -30,10 +30,7 @@ export default function SimulationDetail() {
   }, [id])
 
   const script = useMemo(
-    () =>
-      simulation
-        ? generateBashScriptFromSettings(simulation.simName, simulation.simulation_params)
-        : '',
+    () => (simulation ? generateBashScriptFromSettings(simulation.simName, simulation.simulation_params) : ''),
     [simulation]
   )
 

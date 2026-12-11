@@ -11,7 +11,7 @@ import { downloadPDBFile } from '@/utils/download.utils'
 import { isValidPDBId } from '@/utils/simulation.utils'
 import { usePDBLookup } from '@/hooks/usePDBLookup'
 import { STEP_CONFIG } from '@/constants/simulation.constants'
-import type { ProteinMetadata } from '@/types/simulation.types'
+import type { ProteinMetadata } from '@/lib/backend/schemas/simulation'
 
 /**
  * Step Two: Protein Selection

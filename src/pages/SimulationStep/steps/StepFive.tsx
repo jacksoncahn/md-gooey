@@ -3,12 +3,13 @@ import { useSimulation } from '@/hooks/useSimulation'
 import { ControlledCombobox } from '@/components/shared/ControlledCombobox'
 import { CodeBlock } from '@/components/shared/CodeBlock'
 import {
-  PositiveIonTypes,
-  NegativeIonTypes,
+  positiveIonSchema,
+  negativeIonSchema,
+  solventGroupSchema,
   type PositiveIonType,
   type NegativeIonType,
-  SolventGroups
-} from '@/types/simulation.types'
+  type SolventGroup
+} from '@/lib/backend/schemas/simulation'
 import { generateStepCommand } from '@/utils/gromacs.utils'
 import { STEP_CONFIG } from '@/constants/simulation.constants'
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
@@ -37,13 +38,13 @@ export default function StepFive() {
         <div className="flex flex-row gap-4">
           <ControlledCombobox
             label="Positive Ion"
-            items={Object.values(PositiveIonTypes)}
+            items={[positiveIonSchema.value]}
             value={params.positiveIon ?? undefined}
             onChange={value => simulation.updatePositiveIon(value as PositiveIonType)}
           />
           <ControlledCombobox
             label="Negative Ion"
-            items={Object.values(NegativeIonTypes)}
+            items={[negativeIonSchema.value]}
             value={params.negativeIon ?? undefined}
             onChange={value => simulation.updateNegativeIon(value as NegativeIonType)}
           />
@@ -53,9 +54,9 @@ export default function StepFive() {
         <div className="flex flex-row gap-4">
           <ControlledCombobox
             label="Solvent Group"
-            items={Object.values(SolventGroups)}
+            items={[solventGroupSchema.value]}
             value={params.solventGroup ?? undefined}
-            onChange={value => simulation.updateSolventGroup(value as 'SOL')}
+            onChange={value => simulation.updateSolventGroup(value as SolventGroup)}
           />
           <div className="flex flex-col gap-2">
             <label htmlFor="ion-concentration" className="text-sm font-medium">

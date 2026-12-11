@@ -45,7 +45,8 @@ export const STEP_CONFIG = {
   },
   9: {
     title: 'MDP Settings',
-    description: 'Change thermodynamic conditions, run lengths, integration algorithms, and output intervals, from simulation defaults.'
+    description:
+      'Change thermodynamic conditions, run lengths, integration algorithms, and output intervals, from simulation defaults.'
   },
   10: {
     title: 'Run production MD',

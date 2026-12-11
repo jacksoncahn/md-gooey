@@ -2,12 +2,12 @@ import { useSimulation } from '@/hooks/useSimulation'
 import { ControlledCombobox } from '@/components/shared/ControlledCombobox'
 import { CodeBlock } from '@/components/shared/CodeBlock'
 import {
-  ForceFields,
-  WaterModels,
-  ForceFieldToWaterModelMap,
+  forceFieldSchema,
+  waterModelSchema,
+  forceFieldWaterModelMap,
   type ForceField,
   type WaterModel
-} from '@/types/simulation.types'
+} from '@/lib/backend/schemas/simulation'
 import { generateStepCommand } from '@/utils/gromacs.utils'
 import { STEP_CONFIG } from '@/constants/simulation.constants'
 
@@ -27,9 +27,9 @@ export default function StepThree() {
   const getAllowedWaterModels = (): WaterModel[] => {
     const forceField = params?.forceField
     if (!forceField) {
-      return Object.values(WaterModels)
+      return [...waterModelSchema.options]
     }
-    return ForceFieldToWaterModelMap[forceField]
+    return [...forceFieldWaterModelMap[forceField]]
   }
 
   /**
@@ -40,7 +40,7 @@ export default function StepThree() {
     simulation.updateForceField(newForceField)
 
     const currentWaterModel = params?.waterModel
-    const allowedModels = ForceFieldToWaterModelMap[newForceField]
+    const allowedModels = forceFieldWaterModelMap[newForceField]
 
     // Reset water model if it's not compatible with the new force field
     if (currentWaterModel && !allowedModels.includes(currentWaterModel)) {
@@ -55,7 +55,7 @@ export default function StepThree() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4 w-full">
         <ControlledCombobox
           label="Force Field"
-          items={Object.values(ForceFields)}
+          items={[...forceFieldSchema.options]}
           value={params.forceField ?? undefined}
           onChange={value => handleForceFieldChange(value as ForceField)}
         />

@@ -43,7 +43,7 @@ export default defineConfig({
     }
   },
 
-  //added repo name + "/dev" cuz development version 
+  //added repo name + "/dev" cuz development version
   //(this branch will be deployed at a subdirectory dev)
   base: '/gh-pages-browser-router/dev/'
 })

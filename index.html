@@ -6,28 +6,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>md-gooey</title>
 
-    
-     <script type="text/javascript">
+    <script type="text/javascript">
       // solution from https://github.com/rafgraph/spa-github-pages
-      (function(l) {
+      ;(function (l) {
         if (l.search[1] === '/') {
           var decoded = l.search
             .slice(1)
             .split('&')
-            .map(function(s) {
-              return s.replace(/~and~/g, '&');
+            .map(function (s) {
+              return s.replace(/~and~/g, '&')
             })
-            .join('?');
+            .join('?')
 
-          var basePath = '/gh-pages-browser-router/dev';
+          var basePath = '/gh-pages-browser-router/dev'
 
-          window.history.replaceState(
-            null,
-            null,
-            basePath + decoded + l.hash
-          );
+          window.history.replaceState(null, null, basePath + decoded + l.hash)
         }
-      }(window.location));
+      })(window.location)
     </script>
   </head>
   <body>

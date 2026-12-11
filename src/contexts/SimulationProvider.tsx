@@ -1,31 +1,29 @@
-import { type ReactNode, useCallback, useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { SimulationContext } from '@/contexts/SimulationContext'
-import { mdpDefaults, type SimulationParamsDraftInput } from '@/lib/backend/schemas/simulation'
+import {
+  type SimulationParamsDraftInput,
+  type ForceField,
+  type WaterModel,
+  type BoxType,
+  type PositiveIonType,
+  type NegativeIonType,
+  type EquilibrationOptions,
+  type ProteinMetadata,
+  type SolventGroup
+} from '@/lib/backend/schemas/simulation'
 import {
   createSimulation as createSimulationRequest,
   getSimulation as getSimulationRequest,
   updateSimulation as updateSimulationRequest
 } from '@/lib/backend/api'
 import type { SimulationRecord } from '@/lib/backend/client/mapping'
-import type {
-  ForceField,
-  WaterModel,
-  BoxType,
-  PositiveIonType,
-  NegativeIonType,
-  EquilibrationOptions,
-  ProteinMetadata,
-  SolventGroup
-} from '@/types/simulation.types'
 import { useParams } from 'react-router'
 import { useEffect } from 'react'
 
-
 export const SimulationProvider = ({ children }: { children: ReactNode }) => {
-  
   const { id } = useParams()
 
-  const simulationId = id? id : ''
+  const simulationId = id ? id : ''
   const [refreshOnFocus, setRefreshOnFocus] = useState(0)
 
   const [previousSnapshot, setPreviousSnapshot] = useState<{
@@ -36,13 +34,10 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
   }>({ id: simulationId })
 
   useEffect(() => {
-    async function fetchSimulation(id: string) : Promise<void>{
+    async function fetchSimulation(id: string): Promise<void> {
       try {
-        console.log('calling fetchSimulation (inside SimulationProvider) for: ', id)
         const result = await getSimulationRequest(id)
-        console.log("FETCHED SIMULATION (existing id): ", result)
         if (!result) {
-          console.log('no simulation found for simulationId: ', id)
           return
         }
 
@@ -56,7 +51,6 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
         setSimulationParams(result.simulation_params)
         setSimName(result.simName)
       } catch (error) {
-        console.log('error fetching simulation from id in route params: ', error)
       }
     }
 
@@ -146,8 +140,7 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
   const updateCleanProtein = (cleanProtein: boolean) => updateSimulationParam('cleanProtein', cleanProtein)
   const updateProteinMetadata = (metadata: ProteinMetadata | null) => updateSimulationParam('proteinMetadata', metadata)
   const updateForceField = (forceField: ForceField) => updateSimulationParam('forceField', forceField)
-  const updateWaterModel = (waterModel: WaterModel | null) =>
-    updateSimulationParam('waterModel', waterModel)
+  const updateWaterModel = (waterModel: WaterModel | null) => updateSimulationParam('waterModel', waterModel)
   const updateBoxDistance = (distance: number) => updateSimulationParam('boxDistance', distance)
   const updateBoxType = (boxType: BoxType) => updateSimulationParam('boxType', boxType)
   const updatePositiveIon = (ion: PositiveIonType) => updateSimulationParam('positiveIon', ion)
@@ -175,7 +168,6 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
   const updateMaxRunSimulationWarnings = (maxWarnings: number | null) =>
     updateSimulationParam('maxRunSimulationWarnings', maxWarnings)
 
-  //TODO: add density to verification params
   const updateVerification = (field: 'temperature' | 'pressure' | 'system_volume' | 'density', value: boolean) => {
     setSimulationParams(previous => ({
       ...previous,

@@ -1,7 +1,7 @@
 import { useSimulation } from '@/hooks/useSimulation'
 import { STEP_CONFIG } from '@/constants/simulation.constants'
 import { ControlledCombobox } from '@/components/shared/ControlledCombobox'
-import { GromacsVersions, type GromacsVersion } from '@/types/simulation.types'
+import { gromacsVersionSchema, type GromacsVersion } from '@/lib/backend/schemas/simulation'
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Checkbox } from '@/components/ui/checkbox'
 
@@ -18,7 +18,7 @@ export default function StepOne() {
       <ControlledCombobox
         label="Gromacs Version"
         placeholder="version"
-        items={Object.values(GromacsVersions)}
+        items={gromacsVersionSchema.options}
         value={params.gromacsVersion ?? undefined}
         onChange={value => simulation.updateGromacsVersion(value as GromacsVersion)}
         horizontal={true}
