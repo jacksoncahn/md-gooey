@@ -14,7 +14,7 @@ name: Deploy development web-app to Pages (& preserved production version)
 on:
   workflow_run:
     workflows: ["Running CI on all branches"]
-    branches: [dev-test, main-test]
+    branches: "**"
     types:
       - completed
     
