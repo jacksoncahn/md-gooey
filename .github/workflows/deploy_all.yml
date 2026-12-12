@@ -3,10 +3,10 @@
 # Final GitHub Pages structure:
 #
 # /
-# ├── index.html        <- production (test-react-router)
+# ├── index.html        <- production (main-test)
 # ├── assets/
 # └── dev/
-#     ├── index.html    <- development (dev)
+#     ├── index.html    <- development (dev-test)
 #     └── assets/
 
 name: Deploy development web-app to Pages (& preserved production version)
@@ -14,7 +14,7 @@ name: Deploy development web-app to Pages (& preserved production version)
 on:
   workflow_run:
     workflows: ["Running CI on all branches"]
-    branches: [dev-test, main-test]
+    branches: "**"
     types:
       - completed
     
@@ -27,13 +27,12 @@ permissions:
 
 jobs:
   deploy:
-    # Deploy only after the CI workflow succeeds for the dev branch.
+    # Deploy only after the CI workflow succeeds for the dev-test branch.
     if: |
       github.event_name == 'workflow_dispatch' ||
       (
         github.event_name == 'workflow_run' &&
-        github.event.workflow_run.conclusion == 'success' &&
-        github.event.workflow_run.head_branch == 'dev'
+        github.event.workflow_run.conclusion == 'success'
       )
 
     environment:
@@ -58,14 +57,14 @@ jobs:
       # simultaneously without switching branches.
       - name: Add production worktree
         run: |
-          git fetch origin test-react-router
-          git worktree add ../production origin/test-react-router
+          git fetch origin main-test
+          git worktree add ../production origin/main-test
 
       # Fetch and mount the development branch in its own worktree.
       - name: Add development worktree
         run: |
-          git fetch origin dev
-          git worktree add ../development origin/dev
+          git fetch origin dev-test
+          git worktree add ../development origin/dev-test
 
       - name: Set up Node
         uses: actions/setup-node@v6

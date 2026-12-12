@@ -4,7 +4,8 @@ on:
   # Runs on pushes targeting the default branch
   push:
     branches:
-      - "**"
+      - "dev-test"
+      - "main-test"
 
   pull_request: # Allows us to run this workflow manually from the Actions tab
   workflow_dispatch:
