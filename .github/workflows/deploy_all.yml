@@ -3,20 +3,20 @@
 # Final GitHub Pages structure:
 #
 # /
-# ├── index.html        <- production (main-test)
+# ├── index.html        <- production (main)
 # ├── assets/
 # └── dev/
-#     ├── index.html    <- development (dev-test)
+#     ├── index.html    <- development (dev)
 #     └── assets/
 
 name: Deploy development web-app to Pages (& preserved production version)
 
 on:
-  workflow_run:
-    workflows: ["Running CI on all branches"]
-    branches: "**"
-    types:
-      - completed
+  # workflow_run:
+  #   workflows: ["Running CI on all branches"]
+  #   branches: "**"
+  #   types:
+  #     - completed
     
   workflow_dispatch:
 
@@ -27,12 +27,13 @@ permissions:
 
 jobs:
   deploy:
-    # Deploy only after the CI workflow succeeds for the dev-test branch.
+    # Deploy only after the CI workflow succeeds for the dev branch.
     if: |
       github.event_name == 'workflow_dispatch' ||
       (
         github.event_name == 'workflow_run' &&
-        github.event.workflow_run.conclusion == 'success'
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_branch == 'dev'
       )
 
     environment:
@@ -57,14 +58,14 @@ jobs:
       # simultaneously without switching branches.
       - name: Add production worktree
         run: |
-          git fetch origin main-test
-          git worktree add ../production origin/main-test
+          git fetch origin main
+          git worktree add ../production origin/main
 
       # Fetch and mount the development branch in its own worktree.
       - name: Add development worktree
         run: |
-          git fetch origin dev-test
-          git worktree add ../development origin/dev-test
+          git fetch origin dev
+          git worktree add ../development origin/dev
 
       - name: Set up Node
         uses: actions/setup-node@v6
