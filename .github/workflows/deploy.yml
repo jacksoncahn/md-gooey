@@ -2,10 +2,10 @@
 name: Deploy static content to Pages
 
 on:
-  workflow_run:
-    workflows: ["Running CI on all branches"]
-    types:
-      - completed
+  # workflow_run:
+  #   workflows: ["Running CI on all branches"]
+  #   types:
+  #     - completed
   # Runs on pushes targeting the default branch
   push:
     branches:
