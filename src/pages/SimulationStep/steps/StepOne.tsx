@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useSimulation } from '@/hooks/useSimulation'
 import { STEP_CONFIG } from '@/constants/simulation.constants'
 import { ControlledCombobox } from '@/components/shared/ControlledCombobox'
@@ -10,6 +11,12 @@ export default function StepOne() {
   const params = simulation.simulationParams
 
   const { title, description } = STEP_CONFIG[1]
+
+  useEffect(() => {
+    if (params.useGpu == null) {
+      simulation.updateUseGpu(false)
+    }
+  }, [params.useGpu])
 
   return (
     <div className="gap-4 flex flex-col items-center">

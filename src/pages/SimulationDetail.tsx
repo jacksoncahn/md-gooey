@@ -104,7 +104,7 @@ function SimulationDetailContent({ id }: { id: string}) {
         <div className="flex flex-col items-start gap-2 mb-8">
           <div className="flex items-center gap-4">
             <h1 className="text-3xl font-bold">{simulation.simName}</h1>
-            <Badge variant={simulation.status === 'complete' ? 'default' : 'secondary'}>{simulation.status}</Badge>
+            <Badge variant={simulation.status === 'finished' ? 'default' : 'secondary'}>{simulation.status}</Badge>
           </div>
           <p className="text-muted-foreground">Created on {new Date(simulation.created_at).toLocaleString()}</p>
         </div>

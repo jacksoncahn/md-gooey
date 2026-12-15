@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useSimulation } from '@/hooks/useSimulation'
 import { ControlledCombobox } from '@/components/shared/ControlledCombobox'
 import { CodeBlock } from '@/components/shared/CodeBlock'
@@ -21,6 +22,12 @@ export default function StepSeven() {
   const requiresConfigFiles = equilibrationType === 'nvt' || equilibrationType === 'npt' || equilibrationType === 'both'
 
   const isEquilibrationWarningEnabled = Boolean(params?.enableMaxEquilibrationWarning)
+
+  useEffect(() => {
+    if (params.enableMaxEquilibrationWarning == null) {
+      simulation.updateEnableMaxEquilibrationWarning(false)
+    }
+  }, [params.enableMaxEquilibrationWarning])
 
   return (
     <div className="gap-4 flex flex-col items-center">

@@ -7,9 +7,6 @@ import { Input } from '@/components/ui/input'
 // import { useNavigate } from 'react-router'
 import { useAuthStore, signUp, signIn } from '@/services/auth'
 
-
-console.log(import.meta.env.VITE_NEON_AUTH_URL)
-
 export default function App() {
   const { user, session, setUser, setSession } = useAuthStore()
   const isNotFound = useMatches().some(match => match.params['*'] !== undefined)

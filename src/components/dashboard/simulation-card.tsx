@@ -3,8 +3,7 @@ import { Atom, Circle } from 'lucide-react'
 import { Badge } from '../ui/badge'
 import { useNavigate } from 'react-router'
 import type { JSX } from 'react'
-
-type SimulationStatus = 'paused' | 'running' | 'complete' | 'unknown'
+import type { SimulationStatus } from '@/lib/backend/schemas/simulation'
 
 interface SimulationCardProps {
   simulation: {
@@ -16,11 +15,23 @@ interface SimulationCardProps {
   status: SimulationStatus
 }
 
-const badgeMap: Record<string, JSX.Element> = {
-  complete: (
+const badgeMap: Record<SimulationStatus, JSX.Element> = {
+  incomplete: (
     <Badge variant="outline">
-      <Circle data-icon="inline-start" className="fill-success text-success" />
-      Complete
+      <Circle data-icon="inline-start" className="fill-secondary text-muted-foreground" />
+      Incomplete
+    </Badge>
+  ),
+  ready: (
+    <Badge variant="outline">
+      <Circle data-icon="inline-start" className="fill-success text-accent-foreground" />
+      Ready
+    </Badge>
+  ),
+  queued: (
+    <Badge variant="outline">
+      <Circle data-icon="inline-start" className="fill-success text-accent-foreground" />
+      Queued
     </Badge>
   ),
   running: (
@@ -29,16 +40,16 @@ const badgeMap: Record<string, JSX.Element> = {
       Running
     </Badge>
   ),
-  paused: (
+  finished: (
     <Badge variant="outline">
-      <Circle data-icon="inline-start" className="fill-secondary text-secondary" />
-      Paused
+      <Circle data-icon="inline-start" className="fill-success text-success" />
+      Finished
     </Badge>
   ),
-  unknown: (
+  failed: (
     <Badge variant="outline">
-      <Circle data-icon="inline-start" className="fill-secondary text-secondary" />
-      Status Unknown
+      <Circle data-icon="inline-start" className="fill-destructive text-destructive" />
+      Failed
     </Badge>
   )
 }
@@ -46,6 +57,7 @@ const badgeMap: Record<string, JSX.Element> = {
 const defaultBadge: JSX.Element = <Badge variant="outline">Loading...</Badge>
 
 export function SimulationCard({ simulation, status }: SimulationCardProps) {
+  
   const navigate = useNavigate()
 
   const getStatusBadge = () => badgeMap[status] ?? defaultBadge

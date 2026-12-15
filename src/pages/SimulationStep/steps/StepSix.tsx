@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useSimulation } from '@/hooks/useSimulation'
 import { CodeBlock } from '@/components/shared/CodeBlock'
 import { generateStepCommand } from '@/utils/gromacs.utils'
@@ -15,6 +16,12 @@ export default function StepSix() {
 
   const params = simulation.simulationParams
   const isMinimizationWarningEnabled = Boolean(params?.enableMaxMinimizationWarning)
+
+  useEffect(() => {
+    if (params.enableMaxMinimizationWarning == null) {
+      simulation.updateEnableMaxMinimizationWarning(false)
+    }
+  }, [params.enableMaxMinimizationWarning])
 
   return (
     <div className="gap-4 flex flex-col items-center">

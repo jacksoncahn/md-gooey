@@ -1,7 +1,13 @@
 import { z } from 'zod'
 
-//follows old status enum, once that is updated in the database, should be deleted
-export const simulationStatusSchema = z.enum(['paused', 'running', 'complete', 'unknown'])
+export const simulationStatusSchema = z.enum([
+  'incomplete',
+  'ready',
+  'queued',
+  'running',
+  'finished',
+  'failed'
+])
 
 export const gromacsVersionSchema = z.enum(['gmx', 'gmx_mpi'])
 

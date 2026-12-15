@@ -26,6 +26,14 @@ export type SimulationSettings = Record<string, unknown>
 //backend save result
 export type SaveResult = { id: string; version: number; is_complete: boolean }
 
+export type SubmitSimulationResult = { id: string; run_id: number; version: number; status: string }
+
+export type CancelSimulationRunResult = { run_id: string; status: 'cancelled' }
+
+export type StopSimulationRunResult = { run_id: string; status: 'running'; stop_requested: true }
+
+export type AcknowledgeRunResult = { run_id: string; status: 'finished' | 'failed'; acknowledged: true }
+
 /**
  * DataApiClient types the data api client singleton, through which the frontend interacts with the database
  *
@@ -60,6 +68,13 @@ export type DataApiClient = {
     changes: SimulationSettings
     scriptGeneratorVersion?: string
   }): Promise<SaveResult>
+  submitSimulation(input: {
+    simulationId: string
+    expectedVersion: number
+  }): Promise<SubmitSimulationResult>
+  cancelSimulationRun(input: { runId: string }): Promise<CancelSimulationRunResult>
+  stopSimulationRun(input: { runId: string }): Promise<StopSimulationRunResult>
+  acknowledgeRun(input: { runId: string }): Promise<AcknowledgeRunResult>
 }
 
 export class DataApiError extends Error {
@@ -277,6 +292,23 @@ export function createDataApiClient(options: DataApiClientOptions = {}): DataApi
         expected_version: input.expectedVersion,
         changes: input.changes,
         script_generator_version: input.scriptGeneratorVersion ?? null
+      }),
+    submitSimulation: input =>
+      request<SubmitSimulationResult>('POST', '/rpc/submit_simulation', {
+        simulation_id: input.simulationId,
+        expected_version: input.expectedVersion
+      }),
+    cancelSimulationRun: input =>
+      request<CancelSimulationRunResult>('POST', '/rpc/cancel_simulation_run', {
+        run_id: input.runId
+      }),
+    stopSimulationRun: input =>
+      request<StopSimulationRunResult>('POST', '/rpc/stop_simulation_run', {
+        run_id: input.runId
+      }),
+    acknowledgeRun: input =>
+      request<AcknowledgeRunResult>('POST', '/rpc/acknowledge_run', {
+        run_id: input.runId
       })
   }
 }

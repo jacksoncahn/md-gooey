@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Download } from 'lucide-react'
@@ -27,6 +27,12 @@ export default function StepTwo() {
   const [downloadError, setDownloadError] = useState<string | null>(null)
 
   const currentStep = 2
+
+  useEffect(() => {
+    if (params.cleanProtein == null) {
+      simulation.updateCleanProtein(false)
+    }
+  }, [params.cleanProtein])
 
   return (
     <div className="gap-4 flex flex-col items-center">

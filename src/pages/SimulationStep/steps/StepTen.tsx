@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useSimulation } from '@/hooks/useSimulation'
 import { CodeBlock } from '@/components/shared/CodeBlock'
 import { generateStepCommand } from '@/utils/gromacs.utils'
@@ -14,6 +15,12 @@ export default function StepTen() {
   const { title, description } = STEP_CONFIG[10]
 
   const isRunWarningEnabled = Boolean(params?.enableRunSimulationWarning)
+
+  useEffect(() => {
+    if (params.enableRunSimulationWarning == null) {
+      simulation.updateEnableRunSimulationWarning(false)
+    }
+  }, [params.enableRunSimulationWarning])
 
   return (
     <div className="gap-4 flex flex-col items-center">

@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useSimulation } from '@/hooks/useSimulation'
 import { CodeBlock } from '@/components/shared/CodeBlock'
 import { generateStepCommand } from '@/utils/gromacs.utils'
@@ -19,6 +20,23 @@ export default function StepEight() {
     params?.verificationParams?.system_volume ||
     params?.verificationParams?.density
   const { title, description } = STEP_CONFIG[8]
+
+  useEffect(() => {
+    const verification = params.verificationParams
+    if (
+      verification == null ||
+      verification.temperature == null ||
+      verification.pressure == null ||
+      verification.system_volume == null
+    ) {
+      simulation.updateSimulationParam('verificationParams', {
+        temperature: verification?.temperature ?? false,
+        pressure: verification?.pressure ?? false,
+        system_volume: verification?.system_volume ?? false,
+        density: verification?.density
+      })
+    }
+  }, [params.verificationParams])
 
   return (
     <div className="gap-4 flex flex-col items-center">

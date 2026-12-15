@@ -1,4 +1,4 @@
-import type { SimulationParamsDraftInput } from '../schemas/simulation'
+import type { SimulationParamsDraftInput, SimulationStatus } from '../schemas/simulation'
 
 /**
  * SimulationSettingsRow is a type used to store a fetched simulation; it interfaces with the initial data retrieved from a data-api request.
@@ -67,7 +67,7 @@ export type SimulationSettingsRow = {
 /**Type of a row of api.**simulations** (not api.simulation_versions). */
 export type SimulationRow = SimulationSettingsRow & {
   id: string
-  status: 'paused' | 'running' | 'complete' | 'unknown'
+  status: SimulationStatus
   current_version: number
   created_at: string
   updated_at: string

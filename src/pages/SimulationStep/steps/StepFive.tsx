@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Input } from '@/components/ui/input'
 import { useSimulation } from '@/hooks/useSimulation'
 import { ControlledCombobox } from '@/components/shared/ControlledCombobox'
@@ -28,6 +29,15 @@ export default function StepFive() {
 
   const isNeutralizeChecked = Boolean(params?.neutralizeSystem)
   const isIonWarningEnabled = Boolean(params?.enableMaxIonsWarning)
+
+  useEffect(() => {
+    if (params.neutralizeSystem == null) {
+      simulation.updateNeutralizeSystem(false)
+    }
+    if (params.enableMaxIonsWarning == null) {
+      simulation.updateEnableMaxIonsWarning(false)
+    }
+  }, [params.neutralizeSystem, params.enableMaxIonsWarning])
 
   return (
     <div className="gap-2 flex flex-col items-center">
