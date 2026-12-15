@@ -71,6 +71,7 @@ export type SimulationRow = SimulationSettingsRow & {
   current_version: number
   created_at: string
   updated_at: string
+  latest_run_id: string | null
 }
 
 /** Type of a row of api.**simulation_versions**. */
@@ -197,6 +198,7 @@ export type SimulationRecord = {
   status: SimulationRow['status']
   currentVersion: number
   isComplete: boolean
+  latestRunId: string | null
   simulation_params: SimulationParamsDraftInput
 }
 
@@ -213,7 +215,8 @@ export function rowToSimulation(row: SimulationRow): SimulationRecord {
     status: row.status,
     currentVersion: row.current_version,
     isComplete: row.is_complete,
-    simulation_params: rowToSettings(row)
+    latestRunId: row.latest_run_id ?? null,
+    simulation_params: rowToSettings(row),
   }
 }
 

@@ -1,6 +1,12 @@
 import { z } from 'zod'
 import { backend } from '.'
 import { DataApiError } from './client/data-api'
+import type {
+  AcknowledgeRunResult as BackendAcknowledgeRunResult,
+  CancelSimulationRunResult as BackendCancelSimulationRunResult,
+  StopSimulationRunResult as BackendStopSimulationRunResult,
+  SubmitSimulationResult as BackendSubmitSimulationResult
+} from './client/data-api'
 import {
   cleanSettingsForSave,
   diffSettings,
@@ -18,6 +24,30 @@ declare const APP_VERSION: string
 
 //frontend save result
 export type SaveResult = { id: string; version: number; isComplete: boolean }
+
+export type SubmitSimulationResult = {
+  id: string
+  runId: number
+  version: number
+  status: string
+}
+
+export type CancelSimulationRunResult = {
+  runId: string
+  status: 'cancelled'
+}
+
+export type StopSimulationRunResult = {
+  runId: string
+  status: 'running'
+  stopRequested: true
+}
+
+export type AcknowledgeRunResult = {
+  runId: string
+  status: 'finished' | 'failed'
+  acknowledged: true
+}
 
 export class SimulationValidationError extends Error {
   readonly fieldErrors: Record<string, string[]>
@@ -149,4 +179,88 @@ export async function updateSimulation(input: {
     }
     throw error
   }
+}
+
+function toSubmitSimulationResult(result: BackendSubmitSimulationResult): SubmitSimulationResult {
+  return {
+    id: result.id,
+    runId: result.run_id,
+    version: result.version,
+    status: result.status
+  }
+}
+
+function toCancelSimulationRunResult(result: BackendCancelSimulationRunResult): CancelSimulationRunResult {
+  return { runId: result.run_id, status: result.status }
+}
+
+function toStopSimulationRunResult(result: BackendStopSimulationRunResult): StopSimulationRunResult {
+  return {
+    runId: result.run_id,
+    status: result.status,
+    stopRequested: result.stop_requested
+  }
+}
+
+function toAcknowledgeRunResult(result: BackendAcknowledgeRunResult): AcknowledgeRunResult {
+  return {
+    runId: result.run_id,
+    status: result.status,
+    acknowledged: result.acknowledged
+  }
+}
+
+/**
+ * Submits a complete simulation for execution.
+ *
+ * @param input - The simulation ID and expected version.
+ * @returns The submitted simulation id, run id, version, and status.
+ * @throws {SimulationConflictError} If the expected version is out of date.
+ */
+export async function submitSimulation(input: {
+  simulationId: string
+  expectedVersion: number
+}): Promise<SubmitSimulationResult> {
+  try {
+    const result = await backend.submitSimulation(input)
+    return toSubmitSimulationResult(result)
+  } catch (error) {
+    if (error instanceof DataApiError && error.status === 409) {
+      throw new SimulationConflictError()
+    }
+    throw error
+  }
+}
+
+/**
+ * Cancels a simulation run.
+ *
+ * @param runId - The run ID to cancel.
+ * @returns The run id and cancelled status.
+ */
+export async function cancelSimulationRun(runId: string): Promise<CancelSimulationRunResult> {
+  const result = await backend.cancelSimulationRun({ runId })
+  return toCancelSimulationRunResult(result)
+}
+
+/**
+ * Requests a stop for a running simulation.
+ *
+ * @param runId - The run ID to stop.
+ * @returns The run id, running status, and stop_requested flag.
+ */
+export async function stopSimulationRun(runId: string): Promise<StopSimulationRunResult> {
+  const result = await backend.stopSimulationRun({ runId })
+  return toStopSimulationRunResult(result)
+}
+
+/**
+ * Acknowledges a finished or failed simulation run.
+ *
+ * @param runId - The run ID to acknowledge.
+ * @returns The run id, status, and acknowledged flag.
+ */
+export async function acknowledgeRun(runId: string): Promise<AcknowledgeRunResult> {
+  const result = await backend.acknowledgeRun({ runId })
+  return toAcknowledgeRunResult(result)
 }

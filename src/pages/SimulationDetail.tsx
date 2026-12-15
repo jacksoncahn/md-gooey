@@ -4,7 +4,7 @@ import { Badge } from '@/components/ui/badge'
 import { ChevronLeft, Copy, Download, Pencil } from 'lucide-react'
 import { useParams, useNavigate } from 'react-router'
 import { useMemo, useState } from 'react'
-import { getSimulation } from '@/lib/backend/api'
+import { getSimulation, submitSimulation, cancelSimulationRun, stopSimulationRun, acknowledgeRun } from '@/lib/backend/api'
 import type { SimulationRecord } from '@/lib/backend/client/mapping'
 import { generateBashScriptFromSettings } from '@/utils/gromacs.utils'
 import { downloadTextFile } from '@/utils/download.utils'
@@ -60,6 +60,55 @@ function SimulationDetailContent({ id }: { id: string}) {
     downloadTextFile(script, filename)
   }
 
+  const handleSubmitSimulation = async () => {
+    if (!simulation) {
+      return
+    }
+    await submitSimulation({ simulationId: simulation.id, expectedVersion: simulation.currentVersion })
+    getSimulation(id)
+    .then(setSimulation)
+    .catch(error => {
+      console.error('Failed to load simulation:', error)
+      setSimulation(null)
+    })
+  }
+  const handleCancelSimulationRun = async () => {
+    if (!simulation || !simulation.latestRunId) {
+      return
+    }
+    await cancelSimulationRun(simulation.latestRunId!)
+    getSimulation(id)
+    .then(setSimulation)
+    .catch(error => {
+      console.error('Failed to load simulation:', error)
+      setSimulation(null)
+    })
+  }
+  const handleStopSimulationRun = async () => {
+    if (!simulation || !simulation.latestRunId) {
+      return
+    }
+    await stopSimulationRun(simulation.latestRunId!)
+    getSimulation(id)
+    .then(setSimulation)
+    .catch(error => {
+      console.error('Failed to load simulation:', error)
+      setSimulation(null)
+    })
+  }
+  const handleAcknowledgeRun = async () => {
+    if (!simulation || !simulation.latestRunId) {
+      return
+    }
+    await acknowledgeRun(simulation.latestRunId)
+    getSimulation(id)
+    .then(setSimulation)
+    .catch(error => {
+      console.error('Failed to load simulation:', error)
+      setSimulation(null)
+    })
+  }
+
   if (!simulation) {
     return (
       <main>
@@ -105,6 +154,10 @@ function SimulationDetailContent({ id }: { id: string}) {
           <div className="flex items-center gap-4">
             <h1 className="text-3xl font-bold">{simulation.simName}</h1>
             <Badge variant={simulation.status === 'finished' ? 'default' : 'secondary'}>{simulation.status}</Badge>
+            {simulation.status === 'ready' && <Button variant="default" size="sm" onClick={() => handleSubmitSimulation()}>Submit Simulation</Button>}
+            {simulation.status === 'queued' && <Button variant="secondary" size="sm" onClick={() => handleCancelSimulationRun()}>Cancel Simulation Run</Button>}
+            {simulation.status === 'running' && <Button variant="destructive" size="sm" onClick={() => handleStopSimulationRun()}>Stop Simulation Run</Button>}
+            {simulation.status === 'finished' || simulation.status === 'failed' && <Button variant="default" size="sm" onClick={() => handleAcknowledgeRun()}>Acknowledge Run</Button>}
           </div>
           <p className="text-muted-foreground">Created on {new Date(simulation.created_at).toLocaleString()}</p>
         </div>
