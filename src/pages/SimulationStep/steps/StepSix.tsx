@@ -17,11 +17,13 @@ export default function StepSix() {
   const params = simulation.simulationParams
   const isMinimizationWarningEnabled = Boolean(params?.enableMaxMinimizationWarning)
 
+  const { updateEnableMaxMinimizationWarning } = simulation
+
   useEffect(() => {
     if (params.enableMaxMinimizationWarning == null) {
-      simulation.updateEnableMaxMinimizationWarning(false)
+      updateEnableMaxMinimizationWarning(false)
     }
-  }, [params.enableMaxMinimizationWarning])
+  }, [params.enableMaxMinimizationWarning, updateEnableMaxMinimizationWarning])
 
   return (
     <div className="gap-4 flex flex-col items-center">

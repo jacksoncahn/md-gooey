@@ -8,15 +8,15 @@ import { Checkbox } from '@/components/ui/checkbox'
 
 export default function StepOne() {
   const simulation = useSimulation()
-  const params = simulation.simulationParams
+  const { simulationParams: params, updateUseGpu, updateGromacsVersion } = simulation
 
   const { title, description } = STEP_CONFIG[1]
 
   useEffect(() => {
     if (params.useGpu == null) {
-      simulation.updateUseGpu(false)
+      updateUseGpu(false)
     }
-  }, [params.useGpu])
+  }, [params.useGpu, updateUseGpu])
 
   return (
     <div className="gap-4 flex flex-col items-center">
@@ -27,7 +27,7 @@ export default function StepOne() {
         placeholder="version"
         items={gromacsVersionSchema.options}
         value={params.gromacsVersion ?? undefined}
-        onChange={value => simulation.updateGromacsVersion(value as GromacsVersion)}
+        onChange={value => updateGromacsVersion(value as GromacsVersion)}
         horizontal={true}
       />
 
@@ -37,7 +37,7 @@ export default function StepOne() {
             id="use-gpu"
             name="use-gpu"
             checked={Boolean(params?.useGpu)}
-            onCheckedChange={checked => simulation.updateUseGpu(checked === true)}
+            onCheckedChange={checked => updateUseGpu(checked === true)}
           />
           <FieldLabel htmlFor="use-gpu" className="flex-none!">
             Run on GPU (adds -nb gpu to mdrun commands)

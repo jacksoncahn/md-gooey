@@ -16,11 +16,13 @@ export default function StepTen() {
 
   const isRunWarningEnabled = Boolean(params?.enableRunSimulationWarning)
 
+  const { updateEnableRunSimulationWarning } = simulation
+
   useEffect(() => {
     if (params.enableRunSimulationWarning == null) {
-      simulation.updateEnableRunSimulationWarning(false)
+      updateEnableRunSimulationWarning(false)
     }
-  }, [params.enableRunSimulationWarning])
+  }, [params.enableRunSimulationWarning, updateEnableRunSimulationWarning])
 
   return (
     <div className="gap-4 flex flex-col items-center">

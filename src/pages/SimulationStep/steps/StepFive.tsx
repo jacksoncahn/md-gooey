@@ -30,14 +30,16 @@ export default function StepFive() {
   const isNeutralizeChecked = Boolean(params?.neutralizeSystem)
   const isIonWarningEnabled = Boolean(params?.enableMaxIonsWarning)
 
+  const { updateNeutralizeSystem, updateEnableMaxIonsWarning } = simulation
+
   useEffect(() => {
     if (params.neutralizeSystem == null) {
-      simulation.updateNeutralizeSystem(false)
+      updateNeutralizeSystem(false)
     }
     if (params.enableMaxIonsWarning == null) {
-      simulation.updateEnableMaxIonsWarning(false)
+      updateEnableMaxIonsWarning(false)
     }
-  }, [params.neutralizeSystem, params.enableMaxIonsWarning])
+  }, [params.neutralizeSystem, params.enableMaxIonsWarning, updateNeutralizeSystem, updateEnableMaxIonsWarning])
 
   return (
     <div className="gap-2 flex flex-col items-center">

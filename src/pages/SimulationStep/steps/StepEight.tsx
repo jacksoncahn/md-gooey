@@ -21,6 +21,8 @@ export default function StepEight() {
     params?.verificationParams?.density
   const { title, description } = STEP_CONFIG[8]
 
+  const { updateSimulationParam } = simulation
+
   useEffect(() => {
     const verification = params.verificationParams
     if (
@@ -29,14 +31,14 @@ export default function StepEight() {
       verification.pressure == null ||
       verification.system_volume == null
     ) {
-      simulation.updateSimulationParam('verificationParams', {
+      updateSimulationParam('verificationParams', {
         temperature: verification?.temperature ?? false,
         pressure: verification?.pressure ?? false,
         system_volume: verification?.system_volume ?? false,
         density: verification?.density
       })
     }
-  }, [params.verificationParams])
+  }, [params.verificationParams, updateSimulationParam])
 
   return (
     <div className="gap-4 flex flex-col items-center">

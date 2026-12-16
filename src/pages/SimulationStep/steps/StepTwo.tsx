@@ -28,11 +28,13 @@ export default function StepTwo() {
 
   const currentStep = 2
 
+  const { updateCleanProtein } = simulation
+
   useEffect(() => {
     if (params.cleanProtein == null) {
-      simulation.updateCleanProtein(false)
+      updateCleanProtein(false)
     }
-  }, [params.cleanProtein])
+  }, [params.cleanProtein, updateCleanProtein])
 
   return (
     <div className="gap-4 flex flex-col items-center">

@@ -34,11 +34,13 @@ export default function StepNine() {
   const [showAdvancedSettings, setShowAdvancedSettings] = useState(false)
   const { title, description } = STEP_CONFIG[9]
 
+  const { updateSimulationParam } = simulation
+
   useEffect(() => {
     if (simulation.simulationParams.restrainProtein == null) {
-      simulation.updateSimulationParam('restrainProtein', false)
+      updateSimulationParam('restrainProtein', false)
     }
-  }, [simulation.simulationParams.restrainProtein])
+  }, [simulation.simulationParams.restrainProtein, updateSimulationParam])
 
   const inputValue = (value: number | null | undefined, defaultValue: number) =>
     value === undefined ? defaultValue : (value ?? '')

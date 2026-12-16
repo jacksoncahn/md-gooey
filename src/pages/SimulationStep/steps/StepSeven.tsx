@@ -23,11 +23,13 @@ export default function StepSeven() {
 
   const isEquilibrationWarningEnabled = Boolean(params?.enableMaxEquilibrationWarning)
 
+  const { updateEnableMaxEquilibrationWarning } = simulation
+
   useEffect(() => {
     if (params.enableMaxEquilibrationWarning == null) {
-      simulation.updateEnableMaxEquilibrationWarning(false)
+      updateEnableMaxEquilibrationWarning(false)
     }
-  }, [params.enableMaxEquilibrationWarning])
+  }, [params.enableMaxEquilibrationWarning, updateEnableMaxEquilibrationWarning])
 
   return (
     <div className="gap-4 flex flex-col items-center">
